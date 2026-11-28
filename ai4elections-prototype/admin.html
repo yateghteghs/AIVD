@@ -732,7 +732,12 @@
         }).join('') + '</tbody></table>' : '<p class="empty">Nothing recorded yet.</p>';
     }).catch(function (err) {
       if (err && err.message === 'signed_out') return showSignin();
-      $('activityList').innerHTML = '<p class="empty">The activity log isn\'t set up yet. Run <code>supabase/005_roles_activity.sql</code> in the Supabase SQL Editor.</p>';
+      var msg = String((err && err.message) || err || '');
+      var detail = msg; try { var j = JSON.parse(msg); detail = [j.code, j.message, j.hint].filter(Boolean).join(' · '); } catch (e) {}
+      var missing = /PGRST205|42P01|does not exist|Could not find the table/i.test(msg);
+      $('activityList').innerHTML = '<p class="empty">' + (missing
+        ? 'The activity log table isn\'t visible yet. Run <code>supabase/005_roles_activity.sql</code> in the Supabase SQL Editor (or, if you already did, run <code>notify pgrst, \'reload schema\';</code> there).'
+        : 'Could not load the activity log.') + '</p><p class="empty" style="font-size:12px">Details: <code>' + esc(detail || 'no details') + '</code></p>';
     });
   }
   $('activityRefresh').addEventListener('click', loadActivity);
