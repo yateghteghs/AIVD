@@ -419,7 +419,8 @@
     var s = ss(SESSION_KEY);
     if (s && !DEMO) fetch(BASE + '/auth/v1/logout', { method: 'POST', headers: authHeaders(s.access_token) }).catch(function () {});
     ss(SESSION_KEY, null);
-    location.replace(location.pathname);
+    // Back to the voter app's landing page.
+    location.replace(location.protocol === 'file:' ? 'index.html' : './');
   });
 
   // ---------------- data ----------------

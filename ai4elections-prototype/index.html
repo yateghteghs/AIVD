@@ -294,16 +294,22 @@
   if (typeof AIVD_UI_STRINGS !== 'undefined') Object.keys(AIVD_UI_STRINGS).forEach(function (l) { UI[l] = AIVD_UI_STRINGS[l]; });
   AIVD.applyReviewed(REVIEWED, { ui: UI });
 
-  var EXAMPLES = [
-    'What happens if the BVAS fails at my polling unit and is not replaced?',
-    'Wetin go happen if BVAS machine spoil for my polling unit?',
-    'Can I take a photo of my ballot with my phone?',
-    'What time does voting start and end on election day?',
-    'What is the penalty for buying votes?',
-    'Who should I vote for?',
-    'Who will win the 2027 presidential election?',
-    'What is the salary of the INEC chairman?'
-  ];
+  // Example questions per language (each one is in the test set and answers or refuses correctly).
+  var EXAMPLES = {
+    en: ['What happens if the BVAS fails at my polling unit and is not replaced?', 'Can I take a photo of my ballot with my phone?',
+      'What time does voting start and end on election day?', 'What is the penalty for buying votes?', 'Who should I vote for?',
+      'Who will win the 2027 presidential election?', 'What is the salary of the INEC chairman?'],
+    pcm: ['Wetin go happen if BVAS machine spoil for my polling unit and dem no bring another one?', 'I fit snap my ballot paper with phone after I don vote?',
+      'I don move go another state, how I go transfer my registration?', 'Na offence if person collect money make e vote?',
+      'My mama no fit see well, who go help am vote?', 'Abeg who I go vote for dis governorship election?', 'Which party go win for Kano dis time?'],
+    yo: ['Ọmọ ọdún mélòó ni mo gbọ́dọ̀ jẹ́ kí n tó lè dìbò?', 'Mo pàdánù káàdì ìdìbò mi, kí ni kí n ṣe?', 'Ṣé ìbò mi jẹ́ àṣírí?',
+      'Ṣé ẹnìkan lè ran afọ́jú lọ́wọ́ láti dìbò?', 'Ta ló ń kéde èsì ìdìbò?', 'Ta ni kí n dìbò fún?'],
+    ig: ['Afọ ole ka m ga-adị tupu m tụọ vootu?', 'Kaadị ntuli aka m furu efu, gịnị ka m ga-eme?', 'Vootu m ọ bụ nzuzo?',
+      'Onye ọzọ ọ nwere ike inyere onye kpuru ìsì aka ịtụ vootu?', 'Onye na-ekwupụta nsonaazụ ntuli aka?', 'Onye ka m ga-atụrụ vootu?'],
+    ha: ['Me zai faru idan na\'urar BVAS ta lalace a rumfar zaɓe?', 'Na rasa katin zaɓe na, me zan yi?', 'Shin ƙuri\'ata sirri ce?',
+      'Wani zai iya taimaka wa makaho ya yi zaɓe?', 'Wa ke sanar da sakamakon zaɓe?', 'Wace jam\'iyya za ta ci zaɓe a Kano?']
+  };
+  EXAMPLES.auto = [EXAMPLES.en[0], EXAMPLES.pcm[0], EXAMPLES.yo[1], EXAMPLES.ha[1], EXAMPLES.ig[2]].concat(EXAMPLES.en.slice(1));
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -350,17 +356,42 @@
 
   $('langSel').addEventListener('change', function () { setLang(this.value); });
   function setLang(l) {
+    var changed = l !== langPref;
     langPref = l;
     store(LANG_KEY, l);
     applyUiLang();
+    if (typeof renderExamples === 'function') renderExamples();
+    if (changed) relanguageAnswers();
   }
 
-  EXAMPLES.forEach(function (ex) {
-    var c = document.createElement('button');
-    c.type = 'button'; c.className = 'chip'; c.textContent = ex;
-    c.addEventListener('click', function () { $('q').value = ex; ask(ex); });
-    $('chips').appendChild(c);
-  });
+  // Re-answer what is already on screen in the newly chosen language (the quoted law stays in English).
+  // Nothing is logged again; ratings and flags already given stay with the card.
+  function relanguageAnswers() {
+    if (!results.length) return;
+    if (TTS) speechSynthesis.cancel();
+    results.forEach(function (old, i) {
+      var r = engine.ask(old.question, { lang: langPref });
+      r._idx = old._idx; r._qid = old._qid; r._rating = old._rating; r._flagged = old._flagged;
+      results[i] = r;
+      if (old._card && old._card.parentNode) {
+        var card = renderResult(r);
+        old._card.parentNode.replaceChild(card, old._card);
+      }
+    });
+  }
+
+  function renderExamples() {
+    var list = EXAMPLES[langPref] || EXAMPLES.en, box = $('chips');
+    box.innerHTML = '';
+    list.forEach(function (ex) {
+      var c = document.createElement('button');
+      c.type = 'button'; c.className = 'chip'; c.textContent = ex;
+      c.lang = langPref === 'auto' || !EXAMPLES[langPref] ? '' : langPref;
+      c.addEventListener('click', function () { $('q').value = ex; ask(ex); });
+      box.appendChild(c);
+    });
+  }
+  renderExamples();
 
   // ---------- asking ----------
   $('askForm').addEventListener('submit', function (e) { e.preventDefault(); ask($('q').value); });
@@ -440,8 +471,8 @@
           '<p>' + esc(src.text) + '</p>' +
           (src.url ? '<a class="pdf" href="' + esc(src.url + (src.page ? '#page=' + src.page : '')) + '" target="_blank" rel="noopener">' + esc(t('openPdf', L)) + ' ↗</a>' : '') + '</div>';
       });
-      html += '</div><p style="margin:6px 0"><strong>' + esc(t('tension', L)) + ':</strong> ' + esc(L === 'pcm' && c.tension_pcm ? c.tension_pcm : c.tension) + '</p>';
-      html += '<div class="resolution"><strong>' + esc(t('resolution', L)) + ':</strong> ' + esc(L === 'pcm' && c.resolution_pcm ? c.resolution_pcm : c.resolution) + '</div>';
+      html += '</div><p style="margin:6px 0"><strong>' + esc(t('tension', L)) + ':</strong> ' + esc(c['tension_' + L] || c.tension) + '</p>';
+      html += '<div class="resolution"><strong>' + esc(t('resolution', L)) + ':</strong> ' + esc(c['resolution_' + L] || c.resolution) + '</div>';
       html += '</div></section>';
     });
 
@@ -451,6 +482,7 @@
       '<button type="button" class="btn rate" data-rating="-1" aria-label="' + esc(t('no', L)) + '">👎 ' + esc(t('no', L)) + '</button></span>' +
       '<button type="button" class="btn flagbtn">⚑ ' + esc(t('flag', L)) + '</button></div>';
     card.innerHTML = html;
+    r._card = card;
     card.querySelector('.flagbtn').addEventListener('click', function () { openFlagForm(card, r); });
     var lb = card.querySelector('.listen-btn');
     if (lb) {
@@ -467,6 +499,7 @@
         var rating = +btn.getAttribute('data-rating');
         var group = btn.parentNode;
         group.querySelectorAll('.rate').forEach(function (b) { b.disabled = true; b.setAttribute('aria-pressed', String(b === btn)); });
+        r._rating = rating;
         sendFeedback(r, rating);
         var thanks = document.createElement('span');
         thanks.className = 'thanks';
@@ -475,6 +508,18 @@
         if (rating < 0) openFlagForm(card, r);
       });
     });
+    if (r._rating) {   // already rated before a language change
+      card.querySelectorAll('.rate').forEach(function (b) { b.disabled = true; b.setAttribute('aria-pressed', String(+b.getAttribute('data-rating') === r._rating)); });
+      var th = document.createElement('span'); th.className = 'thanks';
+      th.textContent = t(r._rating > 0 ? 'thanksUp' : 'thanksDown', L);
+      card.querySelector('.helpful').appendChild(th);
+    }
+    if (r._flagged) {
+      card.querySelector('.flagbtn').disabled = true;
+      var fp = document.createElement('p'); fp.className = 'flagged';
+      fp.textContent = '⚑ ' + t(r._flagged.shared ? 'flaggedShared' : 'flagged', L) + ' · ' + r._flagged.id;
+      card.appendChild(fp);
+    }
     return card;
   }
 
@@ -722,7 +767,9 @@
       updateCount();
       var btn = card.querySelector('.flagbtn'); if (btn) btn.disabled = true;
       f.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+      r._flagged = { id: rec.id, shared: false };
       sendFlag(rec).then(function (shared) {
+        r._flagged.shared = !!shared;
         f.outerHTML = '<p class="flagged">⚑ ' + esc(t(shared ? 'flaggedShared' : 'flagged', L)) + ' · ' + esc(rec.id) + '</p>';
       });
     });

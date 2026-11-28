@@ -37,7 +37,10 @@ const http = require('http'), fs = require('fs'), path = require('path');
   await p.fill('#newPw', 'a-much-longer-password'); await p.fill('#newPw2', 'a-much-longer-password'); await p.click('#pwForm button[type=submit]'); await p.waitForTimeout(300);
   console.log('change password:', await p.textContent('#pwMsg'), '| request sent:', calls.some(c => c.startsWith('PUT /auth/v1/user')));
   await p.reload(); await p.waitForSelector('#dash:not([hidden])'); console.log('still signed in after reload:', await p.textContent('#who'));
-  await p.click('#signOut'); await p.waitForSelector('#signinPanel:not([hidden])'); console.log('signed out -> sign-in form shown');
+  await p.click('#signOut'); await p.waitForURL('http://localhost:5097/'); await p.waitForSelector('#q');
+  console.log('signed out -> landing page:', p.url(), '| voter app shown:', await p.isVisible('#q'));
+  await p.goto('http://localhost:5097/admin'); await p.waitForSelector('#signinPanel:not([hidden])');
+  console.log('admin again after sign-out -> sign-in form (session cleared):', await p.isVisible('#signinPanel'));
   await p.setViewportSize({ width: 375, height: 800 }); console.log('mobile hscroll:', await p.evaluate(() => document.documentElement.scrollWidth > innerWidth));
   // demo team panel temp password
   const d = await b.newPage(); await d.goto('http://localhost:5097/admin?demo'); await d.waitForSelector('#teamPanel tr[data-id]');
