@@ -67,4 +67,27 @@ insert into public.questions (id,question,lang,type) values (gen_random_uuid(),'
 \echo   OK Yoruba, Hausa, Igbo and Tiv rows accepted
 do $$ begin insert into public.questions (id,question,lang,type) values (gen_random_uuid(),'x','fr','answer'); raise exception 'FAIL unlisted language accepted'; exception when insufficient_privilege or check_violation then raise notice 'OK unlisted language still rejected'; end $$;
 reset role;
+
+-- 6. activity log and data deletion (005_roles_activity.sql)
+insert into public.reviewers (user_id, email, role) select id, email, 'reviewer' from auth.users where email = 'stranger@example.org' on conflict do nothing;
+update public.questions set created_at = now() - interval '200 days';
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',false);
+update public.flags set status = 'needs_test', resolution = 'add a test' where id = 'flag_t1';
+select 'activity rows seen by super admin: ' || count(*) from public.activity_log;
+select 'logged action: ' || action || ' by ' || actor_email || ' -> ' || (details->>'to') from public.activity_log where action = 'flag_triaged' limit 1;
+do $$ begin insert into public.activity_log (action) values ('forged'); raise exception 'FAIL browser can write the activity log'; exception when insufficient_privilege then raise notice 'OK nobody can write the activity log from a browser'; end $$;
+do $$ begin update public.activity_log set action = 'edited'; if found then raise exception 'FAIL log edited'; end if; raise notice 'OK activity log cannot be edited'; exception when insufficient_privilege then raise notice 'OK activity log cannot be edited'; end $$;
+do $$ begin perform public.purge_old_data(now()); raise exception 'FAIL purge of recent data allowed'; exception when invalid_parameter_value then raise notice 'OK purge refuses dates in the last day'; end $$;
+select 'purge result: ' || public.purge_old_data(now() - interval '90 days', false)::text;
+select 'questions left after purge: ' || count(*) from public.questions;
+select 'purge logged: ' || count(*) from public.activity_log where action = 'data_purged';
+-- an ordinary reviewer
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
+select 'activity rows seen by reviewer: ' || count(*) from public.activity_log;
+do $$ begin perform public.purge_old_data(now() - interval '30 days'); raise exception 'FAIL reviewer purged data'; exception when insufficient_privilege then raise notice 'OK reviewers cannot delete data'; end $$;
+reset role;
+set role anon;
+do $$ begin perform public.purge_old_data(now() - interval '30 days'); raise exception 'FAIL anon purged'; exception when insufficient_privilege then raise notice 'OK public cannot delete data'; end $$;
+reset role;
 \echo ALL RLS CHECKS DONE

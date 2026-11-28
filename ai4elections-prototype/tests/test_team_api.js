@@ -17,6 +17,7 @@ let reviewers = [
   { user_id: users['tok-rev'].id, email: 'rev@example.org', role: 'reviewer', added_at: '2026-11-02T00:00:00Z', invited_by: 'boss@example.org' }
 ];
 const invites = [];
+const activity = [];
 
 const fake = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
@@ -49,6 +50,7 @@ const fake = http.createServer(async (req, res) => {
     if (!f) return json(404, { msg: 'not found' });
     Object.assign(f, { password: JSON.parse(body).password }); return json(200, f);
   }
+  if (u.pathname === '/rest/v1/activity_log' && req.method === 'POST') { activity.push(JSON.parse(body)); return json(201); }
   if (u.pathname === '/rest/v1/reviewers') {
     const eq = (u.searchParams.get('user_id') || '').replace('eq.', '');
     if (req.method === 'GET') return json(200, eq ? reviewers.filter((r) => r.user_id === eq) : reviewers);
@@ -133,6 +135,9 @@ function call(handler, method, token, body) {
   r = await call(handler, 'POST', 'tok-super', { action: 'role', user_id: users['tok-super'].id, role: 'reviewer' });
   check('the last super admin cannot be demoted', r.status === 400);
 
+  const acts = activity.map((a) => a.action);
+  check('team actions are written to the activity log with who did them',
+    ['member_invited', 'member_added', 'password_reset', 'role_changed', 'member_removed'].every((x) => acts.includes(x)) && activity.every((a) => a.actor_email === 'boss@example.org'));
   r = await call(handler, 'DELETE', 'tok-super');
   check('other HTTP methods rejected', r.status === 405);
   r = await call(handler, 'GET', 'tok-super');

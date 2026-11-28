@@ -118,6 +118,17 @@
   .btn.danger.confirm { background: var(--danger); color: var(--surface); border-color: var(--danger); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .tag.super { background: var(--info-soft); color: var(--info); }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tabs button { border: 1px solid transparent; border-bottom: 0; background: transparent; padding: 8px 14px; border-radius: 10px 10px 0 0; cursor: pointer; font-size: 14px; color: var(--muted); min-height: 36px; }
+  .tabs button[aria-selected="true"] { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; margin-bottom: -1px; }
+  .tabs button.sa::before { content: "★ "; color: var(--info); }
+  .tabs .count { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 11px; font-weight: 700; }
+  .tabs .count:empty { display: none; }
+  .rolebadge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .rolebadge.reviewer { background: var(--brand-soft); color: var(--brand); }
+  .rolebadge.super_admin { background: var(--info-soft); color: var(--info); }
+  .purgeform { display: grid; gap: 8px; max-width: 520px; }
+  .purgeform input[type=date] { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); max-width: 220px; }
   .adminfoot { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; padding-bottom: 28px; }
   .adminfoot a { color: var(--brand); display: inline-block; padding-block: 3px; min-height: 24px; }
   details summary { min-height: 24px; padding-block: 2px; }
@@ -132,6 +143,7 @@
       <div><h1>Review Desk</h1><small>AI Voter Desk · reviewers only</small></div>
     </div>
     <span class="who" id="who"></span>
+    <span class="rolebadge" id="roleBadge" hidden></span>
     <button class="btn" type="button" id="pwBtn" hidden>Change password</button>
     <button class="btn" type="button" id="signOut" hidden>Sign out</button>
   </div>
@@ -167,6 +179,15 @@
     </section>
 
     <div id="dash" hidden>
+      <nav class="tabs" role="tablist" aria-label="Review Desk sections">
+        <button type="button" role="tab" id="tab-btn-overview" aria-controls="tab-overview" aria-selected="true">Overview</button>
+        <button type="button" role="tab" id="tab-btn-flags" aria-controls="tab-flags" aria-selected="false">Flags <span class="count" id="flagCount"></span></button>
+        <button type="button" role="tab" id="tab-btn-team" aria-controls="tab-team" aria-selected="false" class="sa" hidden>Team</button>
+        <button type="button" role="tab" id="tab-btn-activity" aria-controls="tab-activity" aria-selected="false" class="sa" hidden>Activity</button>
+        <button type="button" role="tab" id="tab-btn-data" aria-controls="tab-data" aria-selected="false" class="sa" hidden>Data &amp; privacy</button>
+      </nav>
+
+      <div class="tabpanel" role="tabpanel" id="tab-overview" aria-labelledby="tab-btn-overview">
       <div class="filters" role="group" aria-label="Date range">
         <div class="seg" id="rangeSeg">
           <button type="button" data-days="7" aria-pressed="true">Last 7 days</button>
@@ -175,7 +196,6 @@
         </div>
         <span class="muted" id="loaded"></span>
         <button class="btn spacer" type="button" id="refresh">Refresh</button>
-        <button class="btn" type="button" id="csv">Download questions (CSV)</button>
       </div>
 
       <section class="tiles" id="tiles" aria-label="Summary" style="margin-top:16px"></section>
@@ -185,29 +205,32 @@
         <p class="sub">Stacked by how AI Voter Desk responded.</p>
         <div class="legend" id="legend"></div>
         <div class="chart" id="chart" tabindex="0" role="region" aria-label="Questions per day chart (scrolls sideways on small screens; values are also in the table below)"></div>
-        <details class="tableview"><summary>Show as table</summary><div class="scroll" id="chartTable"></div></details>
+        <details class="tableview"><summary>Show as table</summary><div class="scroll" id="chartTable" tabindex="0" role="region" aria-label="Questions per day table"></div></details>
       </section>
 
       <div class="grid2" style="margin-top:16px">
         <section class="panel">
           <h2>Most-asked questions AIVD couldn't answer</h2>
           <p class="sub">"Not covered" questions, grouped. These show what the corpus is missing.</p>
-          <div class="scroll" id="topNc"></div>
+          <div class="scroll" id="topNc" tabindex="0" role="region" aria-label="Most-asked unanswered questions"></div>
         </section>
         <section class="panel">
           <h2>Answers rated unhelpful</h2>
           <p class="sub">Most recent 👎 ratings.</p>
-          <div class="scroll" id="unhelpful"></div>
+          <div class="scroll" id="unhelpful" tabindex="0" role="region" aria-label="Answers rated unhelpful"></div>
         </section>
       </div>
 
       <section class="panel" style="margin-top:16px">
         <h2>Refusals</h2>
         <p class="sub">Questions declined by the guardrails. Check these for false refusals.</p>
-        <div class="scroll" id="refusals"></div>
+        <div class="scroll" id="refusals" tabindex="0" role="region" aria-label="Refusals"></div>
       </section>
 
-      <section class="panel" style="margin-top:16px">
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="tab-flags" aria-labelledby="tab-btn-flags" hidden>
+      <section class="panel">
         <div class="filters" style="margin-bottom:10px">
           <h2 style="margin:0">Flags for review</h2>
           <div class="seg spacer" id="flagSeg" role="group" aria-label="Flag status">
@@ -220,9 +243,12 @@
         <div id="flags"></div>
       </section>
 
-      <section class="panel" id="teamPanel" style="margin-top:16px" hidden>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="tab-team" aria-labelledby="tab-btn-team" hidden>
+      <section class="panel" id="teamPanel">
         <h2>Team</h2>
-        <p class="sub">Who can use the Review Desk. Only super admins see this panel.</p>
+        <p class="sub">Who can use the Review Desk. Only super admins see this tab.</p>
         <form class="teamform" id="inviteForm">
           <label for="inviteEmail" class="muted">Add a person</label>
           <input id="inviteEmail" type="email" required placeholder="name@example.org" autocomplete="off">
@@ -232,9 +258,43 @@
           <label class="tmp"><input type="checkbox" id="inviteTmp" checked> Create with a temporary password (no email needed)</label>
         </form>
         <p id="teamMsg" class="teammsg" aria-live="polite"></p>
-        <div class="scroll" id="teamList"><p class="empty">Loading team…</p></div>
+        <div class="scroll" id="teamList" tabindex="0" role="region" aria-label="Team members"><p class="empty">Loading team…</p></div>
         <p class="sub" style="margin:12px 0 0">Reviewers can see the dashboard and triage flags. Super admins can also invite and remove people. Removing someone takes away their dashboard access; their sign-in account stays in Supabase.</p>
       </section>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="tab-activity" aria-labelledby="tab-btn-activity" hidden>
+        <section class="panel">
+          <div class="filters" style="margin-bottom:10px">
+            <h2 style="margin:0">Activity log</h2>
+            <button class="btn spacer" type="button" id="activityRefresh">Refresh</button>
+          </div>
+          <p class="sub">Who did what on the Review Desk: flag triage, team changes and data deletions. Recorded by the database itself; nobody can edit it. Only super admins can see it.</p>
+          <div class="scroll" id="activityList" tabindex="0" role="region" aria-label="Activity log"><p class="empty">Loading…</p></div>
+        </section>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="tab-data" aria-labelledby="tab-btn-data" hidden>
+        <section class="panel">
+          <h2>Download</h2>
+          <p class="sub">Questions in the period chosen on the Overview tab (no names, accounts or IP addresses are stored). Only super admins can download.</p>
+          <button class="btn" type="button" id="csv">Download questions (CSV)</button>
+        </section>
+        <section class="panel" style="margin-top:16px">
+          <h2>Delete old data</h2>
+          <p class="sub">Our privacy notice promises to keep question logs only as long as needed. Delete the question log and 👍/👎 ratings older than a date. Flags still being worked on are never deleted. This cannot be undone, and it is recorded in the activity log.</p>
+          <form class="purgeform" id="purgeForm">
+            <label for="purgeDate">Delete everything older than</label>
+            <input type="date" id="purgeDate" required>
+            <label class="tmp"><input type="checkbox" id="purgeFlags"> Also delete resolved and "won't fix" flags older than that date</label>
+            <div class="row-btns">
+              <button class="btn" type="button" id="purgePreview">Check how much would be deleted</button>
+              <button class="btn danger" type="submit" id="purgeBtn" disabled>Delete</button>
+            </div>
+          </form>
+          <p id="purgeMsg" class="teammsg" aria-live="polite"></p>
+        </section>
+      </div>
     </div>
   </main>
 </div>
@@ -408,6 +468,7 @@
       .map(function (k) { return LANG_NAMES[k] + ' ' + byLang[k]; }).join(' · ') || 'none yet';
     var up = f.filter(function (x) { return x.rating > 0; }).length, down = f.length - up;
     var open = state.flags.filter(function (x) { return x.status === 'open'; }).length;
+    $('flagCount').textContent = open ? String(open) : '';
     var tiles = [
       ['Questions', q.length.toLocaleString(), state.days ? 'in the last ' + state.days + ' days' : 'all time'],
       ['Answered', pct(by.answer, q.length), by.answer.toLocaleString() + ' questions'],
@@ -594,6 +655,7 @@
   });
   $('refresh').addEventListener('click', load);
   $('csv').addEventListener('click', function () {
+    if (!isSuper()) return;
     var cols = ['created_at', 'question', 'lang', 'type', 'basis', 'reason'];
     var cell = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var csv = cols.join(',') + '\n' + state.questions.map(function (q) { return cols.map(function (c) { return cell(q[c]); }).join(','); }).join('\n');
@@ -604,16 +666,150 @@
   });
 
   // ---------------- startup ----------------
-  function showSignin() { $('dash').hidden = true; $('signOut').hidden = true; $('pwBtn').hidden = true; $('pwForm').hidden = true; $('who').textContent = ''; $('signinPanel').hidden = false; }
+  function showSignin() { $('dash').hidden = true; $('signOut').hidden = true; $('pwBtn').hidden = true; $('pwForm').hidden = true; $('roleBadge').hidden = true; $('who').textContent = ''; $('signinPanel').hidden = false; }
+  function isSuper() { return state.role === 'super_admin'; }
   function showDash(email, role) {
     state.email = email; state.role = role || 'reviewer';
     $('pwBtn').hidden = false;
-    $('who').textContent = email + (state.role === 'super_admin' ? ' · super admin' : '');
+    $('who').textContent = email;
+    $('roleBadge').hidden = false;
+    $('roleBadge').className = 'rolebadge ' + state.role;
+    $('roleBadge').textContent = isSuper() ? 'Super admin' : 'Reviewer';
     $('signOut').hidden = false;
     $('signinPanel').hidden = true; $('dash').hidden = false; load();
-    $('teamPanel').hidden = state.role !== 'super_admin';
-    if (state.role === 'super_admin') loadTeam();
+    document.querySelectorAll('.tabs .sa').forEach(function (b) { b.hidden = !isSuper(); });
+    if (isSuper()) loadTeam();
+    var saved = ss('aivd.admin.tab');
+    selectTab(saved && $('tab-btn-' + saved) && !$('tab-btn-' + saved).hidden ? saved : 'overview');
+    var d = new Date(); d.setDate(d.getDate() - 90); $('purgeDate').value = d.toISOString().slice(0, 10);
   }
+
+  // ---------------- tabs ----------------
+  var TABS = ['overview', 'flags', 'team', 'activity', 'data'];
+  function selectTab(name) {
+    if (!isSuper() && ['team', 'activity', 'data'].indexOf(name) >= 0) name = 'overview';
+    TABS.forEach(function (t) {
+      var on = t === name;
+      $('tab-btn-' + t).setAttribute('aria-selected', String(on));
+      $('tab-btn-' + t).tabIndex = on ? 0 : -1;
+      $('tab-' + t).hidden = !on;
+    });
+    ss('aivd.admin.tab', name);
+    if (name === 'activity') loadActivity();
+  }
+  TABS.forEach(function (t) {
+    $('tab-btn-' + t).addEventListener('click', function () { selectTab(t); });
+    $('tab-btn-' + t).addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var visible = TABS.filter(function (x) { return !$('tab-btn-' + x).hidden; });
+      var i = visible.indexOf(t) + (e.key === 'ArrowRight' ? 1 : -1);
+      var next = visible[(i + visible.length) % visible.length];
+      selectTab(next); $('tab-btn-' + next).focus(); e.preventDefault();
+    });
+  });
+
+  // ---------------- activity log (super admins) ----------------
+  var ACTION_LABELS = {
+    flag_triaged: 'Flag updated', member_added: 'Person added', member_invited: 'Person invited',
+    password_reset: 'Temporary password set', role_changed: 'Role changed', member_removed: 'Person removed',
+    data_purged: 'Old data deleted'
+  };
+  function activityDetails(a) {
+    var d = a.details || {};
+    if (a.action === 'flag_triaged') return (STATUS[d.from] || d.from || '–') + ' → ' + (STATUS[d.to] || d.to || '–') + (d.resolution ? ': ' + d.resolution : '') + (d.question ? ' (“' + d.question + '”)' : '');
+    if (a.action === 'role_changed') return (d.from === 'super_admin' ? 'Super admin' : 'Reviewer') + ' → ' + (d.to === 'super_admin' ? 'Super admin' : 'Reviewer');
+    if (a.action === 'data_purged') return d.questions + ' questions, ' + d.feedback + ' ratings, ' + d.flags + ' flags';
+    if (d.role) return (d.role === 'super_admin' ? 'Super admin' : 'Reviewer') + (d.method ? ' · ' + d.method : '');
+    return '';
+  }
+  function loadActivity() {
+    var p = DEMO ? Promise.resolve(DEMO_ACTIVITY) : api('/rest/v1/activity_log?select=*&order=at.desc&limit=200');
+    p.then(function (rows) {
+      $('activityList').innerHTML = rows.length ? '<table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Item</th><th>Details</th></tr></thead><tbody>' +
+        rows.map(function (a) {
+          return '<tr><td class="num">' + esc(new Date(a.at).toLocaleString()) + '</td><td>' + esc(a.actor_email || '–') + '</td><td>' + esc(ACTION_LABELS[a.action] || a.action) +
+            '</td><td class="q">' + esc(a.target || '') + '</td><td class="q">' + esc(activityDetails(a)) + '</td></tr>';
+        }).join('') + '</tbody></table>' : '<p class="empty">Nothing recorded yet.</p>';
+    }).catch(function (err) {
+      if (err && err.message === 'signed_out') return showSignin();
+      $('activityList').innerHTML = '<p class="empty">The activity log isn\'t set up yet. Run <code>supabase/005_roles_activity.sql</code> in the Supabase SQL Editor.</p>';
+    });
+  }
+  $('activityRefresh').addEventListener('click', loadActivity);
+  var DEMO_ACTIVITY = [
+    { at: new Date(Date.now() - 36e5).toISOString(), actor_email: 'demo@aivd.local', action: 'flag_triaged', target: 'flag_demo3', details: { from: 'open', to: 'resolved', resolution: 'Added "pvc" keywords', question: 'Wetin be PVC?' } },
+    { at: new Date(Date.now() - 864e5).toISOString(), actor_email: 'demo@aivd.local', action: 'member_added', target: 'reviewer.one@example.org', details: { role: 'reviewer', method: 'temporary password' } },
+    { at: new Date(Date.now() - 2 * 864e5).toISOString(), actor_email: 'demo@aivd.local', action: 'data_purged', target: 'older than 2026-08-01', details: { questions: 412, feedback: 96, flags: 0 } }
+  ];
+
+  // ---------------- data & privacy (super admins) ----------------
+  function countRows(table, query) {
+    if (DEMO) {
+      var before = query.before, list = table === 'questions' ? state.questions : table === 'feedback' ? state.feedback : state.flags.filter(function (f) { return f.status === 'resolved' || f.status === 'wont_fix'; });
+      return Promise.resolve(list.filter(function (x) { return (x.created_at || '') < before; }).length);
+    }
+    return validSession().then(function (s) {
+      if (!s) throw new Error('signed_out');
+      var url = BASE + '/rest/v1/' + table + '?select=created_at&created_at=lt.' + encodeURIComponent(query.before) + (table === 'flags' ? '&status=in.(resolved,wont_fix)' : '');
+      return fetch(url, { headers: Object.assign(authHeaders(s.access_token), { Prefer: 'count=exact', Range: '0-0' }) });
+    }).then(function (r) {
+      var cr = r.headers.get('content-range') || '';
+      return parseInt(cr.split('/')[1], 10) || 0;
+    });
+  }
+  var purgePlan = null;
+  function purgeMsg(text, kind) { var m = $('purgeMsg'); m.textContent = text; m.className = 'teammsg ' + (kind || ''); }
+  function purgeBefore() { return new Date($('purgeDate').value + 'T00:00:00').toISOString(); }
+  function resetPurge() { purgePlan = null; $('purgeBtn').disabled = true; $('purgeBtn').textContent = 'Delete'; $('purgeBtn').classList.remove('confirm'); }
+  ['purgeDate', 'purgeFlags'].forEach(function (id) { $(id).addEventListener('change', function () { resetPurge(); purgeMsg(''); }); });
+  $('purgePreview').addEventListener('click', function () {
+    if (!$('purgeDate').value) return purgeMsg('Choose a date first.', 'err');
+    var before = purgeBefore();
+    if (new Date(before) > new Date(Date.now() - 864e5)) return purgeMsg('Choose a date at least one day in the past.', 'err');
+    purgeMsg('Counting…');
+    Promise.all([countRows('questions', { before: before }), countRows('feedback', { before: before }),
+                 $('purgeFlags').checked ? countRows('flags', { before: before }) : Promise.resolve(0)])
+      .then(function (n) {
+        var total = n[0] + n[1] + n[2];
+        purgePlan = { before: before, flags: $('purgeFlags').checked, total: total };
+        if (!total) { resetPurge(); return purgeMsg('Nothing is older than that date.', 'ok'); }
+        purgeMsg('This would delete ' + n[0] + ' questions and ' + n[1] + ' ratings' + (purgePlan.flags ? ' and ' + n[2] + ' resolved flags' : '') + ' recorded before ' + $('purgeDate').value + '.');
+        $('purgeBtn').disabled = false; $('purgeBtn').textContent = 'Delete ' + total + ' items';
+      })
+      .catch(function (err) { purgeMsg(err.message === 'signed_out' ? 'Please sign in again.' : 'Could not count: ' + err.message, 'err'); });
+  });
+  $('purgeForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!purgePlan) return;
+    var btn = $('purgeBtn');
+    if (!btn.classList.contains('confirm')) {             // two-step: first click asks, second click deletes
+      btn.classList.add('confirm'); btn.textContent = 'Click again to permanently delete ' + purgePlan.total + ' items';
+      return;
+    }
+    btn.disabled = true; purgeMsg('Deleting…');
+    var done = function (r) {
+      resetPurge();
+      purgeMsg('Deleted ' + r.questions + ' questions, ' + r.feedback + ' ratings and ' + r.flags + ' flags. This is recorded in the activity log.', 'ok');
+      load();
+    };
+    if (DEMO) {
+      var b = purgePlan.before, q0 = state.questions.length, f0 = state.feedback.length, fl0 = state.flags.length;
+      state.questions = state.questions.filter(function (x) { return x.created_at >= b; });
+      state.feedback = state.feedback.filter(function (x) { return x.created_at >= b; });
+      if (purgePlan.flags) state.flags = state.flags.filter(function (x) { return !(x.created_at < b && (x.status === 'resolved' || x.status === 'wont_fix')); });
+      var r = { questions: q0 - state.questions.length, feedback: f0 - state.feedback.length, flags: fl0 - state.flags.length };
+      DEMO_ACTIVITY.unshift({ at: new Date().toISOString(), actor_email: state.email, action: 'data_purged', target: 'older than ' + $('purgeDate').value, details: r });
+      resetPurge(); purgeMsg('Deleted ' + r.questions + ' questions, ' + r.feedback + ' ratings and ' + r.flags + ' flags (demo only, nothing real was deleted).', 'ok');
+      render();
+      return;
+    }
+    api('/rest/v1/rpc/purge_old_data', { method: 'POST', body: JSON.stringify({ p_before: purgePlan.before, p_include_resolved_flags: purgePlan.flags }) })
+      .then(done)
+      .catch(function (err) {
+        resetPurge();
+        purgeMsg(err.message === 'signed_out' ? 'Please sign in again.' : /purge_old_data/.test(err.message) ? 'Deleting isn\'t set up yet. Run supabase/005_roles_activity.sql in the Supabase SQL Editor.' : 'Could not delete: ' + err.message, 'err');
+      });
+  });
 
   // ---------------- team (super admins) ----------------
   var DEMO_TEAM = [
@@ -719,7 +915,7 @@
   function start() {
     if (DEMO) {
       notice('Demo mode: the numbers below are generated sample data, not real AIVD usage.', 'warn');
-      showDash('demo@aivd.local', 'super_admin');
+      showDash(/[?&]demo=reviewer\b/.test(location.search) ? 'reviewer@aivd.local' : 'demo@aivd.local', /[?&]demo=reviewer\b/.test(location.search) ? 'reviewer' : 'super_admin');
       return;
     }
     if (!BASE || !KEY) {

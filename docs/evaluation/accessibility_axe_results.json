@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-28T14:33:13.954Z",
+  "ranAt": "2026-11-28T19:56:03.702Z",
   "axe": "4.10.2",
   "report": [
     {
@@ -20,7 +20,7 @@
       "page": "Review Desk (demo data)",
       "scheme": "light",
       "violations": [],
-      "passes": 31,
+      "passes": 29,
       "incomplete": 1
     },
     {
@@ -62,7 +62,7 @@
       "page": "Review Desk (demo data)",
       "scheme": "dark",
       "violations": [],
-      "passes": 31,
+      "passes": 29,
       "incomplete": 1
     },
     {

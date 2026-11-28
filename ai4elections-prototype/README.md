@@ -133,6 +133,28 @@ email and a password, tick **Auto Confirm User**, then add them to `public.revie
 admin, the Team panel does this for you ("Create with a temporary password"), and anyone can change their password
 on the Review Desk.
 
+### Roles and tabs
+
+| Tab | Reviewer | Super admin |
+|---|---|---|
+| **Overview**: totals, questions per day, unanswered questions, 👎 answers, refusals | ✅ | ✅ |
+| **Flags**: triage (Open / Needs test / Resolved / Won't fix) | ✅ | ✅ |
+| **★ Team**: add people (temporary password or email invite), change roles, remove access | – | ✅ |
+| **★ Activity**: who changed which flag, who added/removed whom, data deletions | – | ✅ |
+| **★ Data & privacy**: download questions (CSV); delete question logs, ratings and resolved flags older than a date (preview, then two-step confirm) | – | ✅ |
+
+The header shows a **Reviewer** or **Super admin** badge. Preview both views with sample data:
+`/admin?demo` (super admin) and `/admin?demo=reviewer`.
+
+- The **activity log** is written by the database itself (a trigger on flag changes, and the deletion function) and by
+  the server-side Team function; nobody can write or edit it from a browser, and only super admins can read it.
+- **Deletion** runs in the database function `purge_old_data`, which checks the caller is a super admin, refuses dates
+  in the last day, never deletes open flags, and logs what it removed.
+- **CSV download** is limited to super admins in the dashboard. Reviewers can still read questions (needed for the
+  statistics), so this reduces casual exporting rather than making it technically impossible.
+
+Setup: run `supabase/005_roles_activity.sql` in the SQL Editor after `setup_review_desk.sql`.
+
 ### Team management (super admins)
 
 Super admins see a **Team** panel at the bottom of the Review Desk, where they can invite people by email, change roles (Reviewer / Super admin) and remove access, with no SQL needed. The panel calls a small server function on Vercel (`/api/team`, in the repo's top-level `api/` folder). That function checks that the caller is a super admin, and only then uses the Supabase **secret** key, which is stored in a server-only Vercel variable and never sent to browsers. There must always be at least one super admin, and nobody can remove themselves.

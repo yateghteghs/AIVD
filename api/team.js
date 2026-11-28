@@ -77,6 +77,16 @@ async function readBody(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch (e) { return {}; }
 }
 
+// Record a team action in the activity log (needs supabase/005_roles_activity.sql; ignored if missing).
+async function logActivity(base, key, me, action, target, details) {
+  try {
+    await sb(base, key, '/rest/v1/activity_log', {
+      method: 'POST', headers: { Prefer: 'return=minimal' },
+      body: { actor_id: me.user_id, actor_email: me.email, action, target, details: details || null }
+    });
+  } catch (e) { /* logging must never block the action */ }
+}
+
 async function listMembers(base, key) {
   const r = await sb(base, key, '/rest/v1/reviewers?select=user_id,email,role,added_at,invited_by&order=added_at.asc');
   if (!r.ok) throw new Error('Could not read the team list. Has supabase/003_team.sql been run?');
@@ -157,6 +167,8 @@ module.exports = async function handler(req, res) {
         body: { user_id: userId, email, role, invited_by: me.email }
       });
       if (!up.ok) return send(res, 500, { error: 'Could not add to the team list.' });
+      await logActivity(base, key, me, tempPassword ? (found.ok && found.data ? 'password_reset' : 'member_added') : (invited ? 'member_invited' : 'member_added'),
+        email, { role, method: tempPassword ? 'temporary password' : (invited ? 'email invite' : 'existing account') });
       if (tempPassword) {
         return send(res, 200, {
           ok: true,
@@ -190,6 +202,7 @@ module.exports = async function handler(req, res) {
         }
         const r = await sb(base, key, '/rest/v1/reviewers?user_id=eq.' + userId, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { role } });
         if (!r.ok) return send(res, 500, { error: 'Could not change the role.' });
+        await logActivity(base, key, me, 'role_changed', target.email, { from: target.role, to: role });
         return send(res, 200, { ok: true, message: target.email + ' is now ' + (role === 'super_admin' ? 'a super admin.' : 'a reviewer.'), members: await listMembers(base, key) });
       }
 
@@ -197,6 +210,7 @@ module.exports = async function handler(req, res) {
       if (target.role === 'super_admin' && supers.length <= 1) return send(res, 400, { error: 'There must always be at least one super admin.' });
       const r = await sb(base, key, '/rest/v1/reviewers?user_id=eq.' + userId, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
       if (!r.ok) return send(res, 500, { error: 'Could not remove the member.' });
+      await logActivity(base, key, me, 'member_removed', target.email, { role: target.role });
       return send(res, 200, { ok: true, message: target.email + ' no longer has access to the Review Desk.', members: await listMembers(base, key) });
     }
 
