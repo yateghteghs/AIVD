@@ -58,7 +58,9 @@ ai4elections-prototype/
 │   ├── ingest_guidelines.py INEC guideline PDFs (text or OCR) → data/guidelines.js
 │   ├── guidelines_manifest.json  The INEC documents: URL, year, legal basis, current/dated
 │   ├── build_web.js         Builds dist/ for Vercel and writes config.js from env vars
-│   ├── translations_sheet.js  Exports every phrase in every language to a CSV for native-speaker review
+│   ├── translations_sheet.js  Exports every phrase in every language to a CSV (or --json) for native-speaker review
+│   ├── review_workbooks.py    Builds one review workbook per language (review/AIVD-review-<Language>.xlsx)
+│   ├── import_reviews.py      Reads returned workbooks into data/translations_reviewed.js
 │   └── topic_map.json       Keyword → topic tags used by the test set
 ├── ../asr-space/            Free Hugging Face Space: N-ATLaS speech-to-text service for 🎤 Speak (top-level folder)
 ├── supabase/
@@ -192,7 +194,7 @@ bash supabase/tests/run.sh
 - **The quoted legal text always stays in the official English.** AIVD translates its own words (labels, "Not covered", refusals, explanations), not the law.
 - **Draft** languages show a notice saying a native speaker is still checking the translation. **Pending** languages show English and say so.
 - Questions in Yorùbá, Igbo and Hausa are understood through a vocabulary of common election words (vote, PVC, register, age, money, BVAS, polling unit, offence, and so on) in `data/languages.js`. Voting-advice, prediction and manipulation questions are refused in each language (`data/rules.js`).
-- **Native-speaker review:** run `node scripts/translations_sheet.js`. It writes `translations.csv` with every phrase in every language (blank = not translated yet). Send it to reviewers, copy their corrections back into `data/languages.js` / `data/rules.js`, and change the language's `status` to `reviewed`.
+- **Native-speaker review:** each reviewer gets one workbook, `review/AIVD-review-<Language>.xlsx`, with every phrase AIVD shows (confirm or correct it), 20 "how voters ask" topics and 37 election words. `python3 scripts/import_reviews.py <returned.xlsx>` writes `data/translations_reviewed.js`, which the app applies over the drafts. Placeholders such as `{label}` are checked, and a language only becomes `reviewed` when every phrase is confirmed or corrected and the reviewer has signed off. `node tests/eval_reviewer_questions.js` measures how well AIVD understands the reviewers' own questions. See [review/README.md](review/README.md).
 - **Adding Tiv:** a Tiv speaker fills the Tiv column of the sheet, and adds Tiv election words to `AIVD_LANGUAGE_PACK` in `data/languages.js` (detection markers, function words to ignore, and words mapped to English terms). Then set Tiv's status to `draft`, add test questions (`tiv-*`) and run `npm test`.
 
 ### Read aloud
@@ -352,7 +354,7 @@ Every flag is saved in the browser's `localStorage` (shown under **Review queue*
 - [ ] A person proofreads Regulations paras. 26, 65 and 66 against the PDF and sets `"verified": true` in `data/proofread.json`
 - [ ] Legal review of the s.47(3) conflict analysis, then `reviewed: true` in `rules.js`
 - [ ] `npm test` passes on the real corpus (or failures are understood and documented)
-- [ ] Pidgin, Yorùbá, Igbo and Hausa reviewed by native speakers (`node scripts/translations_sheet.js`)
+- [ ] Pidgin, Yorùbá, Igbo and Hausa reviewed by native speakers (`review/` workbooks → `scripts/import_reviews.py`)
 - [ ] Tiv translation added by a Tiv speaker
 - [ ] `supabase/004_languages.sql` run, so questions in the new languages are logged
 - [ ] Voice input: N-ATLaS terms accepted, Hugging Face Space running, `ASR_URL` set in Vercel

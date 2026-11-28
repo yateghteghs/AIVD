@@ -211,12 +211,15 @@
 <script src="data/rules.js"></script>
 <script src="data/guidelines.js"></script>
 <script src="data/languages.js"></script>
+<script src="data/translations_reviewed.js"></script>
 <script src="engine.js"></script>
 <script>
 (function () {
   'use strict';
   var GUIDE = typeof AIVD_GUIDE_DOCS !== 'undefined' ? { documents: AIVD_GUIDE_DOCS, guidelines: AIVD_GUIDELINES } : null;
   var LANGS = typeof AIVD_LANGUAGES !== 'undefined' ? AIVD_LANGUAGES : [{ code: 'en', native: 'English', status: 'reviewed' }, { code: 'pcm', native: 'Pidgin', status: 'draft' }];
+  var REVIEWED = typeof AIVD_REVIEWED !== 'undefined' ? AIVD_REVIEWED : null;
+  AIVD.applyReviewed(REVIEWED, { languages: LANGS, rules: AIVD_RULES, pack: typeof AIVD_LANGUAGE_PACK !== 'undefined' ? AIVD_LANGUAGE_PACK : null });
   var LANG_BY = {}; LANGS.forEach(function (l) { LANG_BY[l.code] = l; });
   var TTS = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
   var engine = AIVD.createEngine({ provisions: AIVD_PROVISIONS, rules: AIVD_RULES, meta: AIVD_META, guidance: GUIDE,
@@ -289,6 +292,7 @@
   };
 
   if (typeof AIVD_UI_STRINGS !== 'undefined') Object.keys(AIVD_UI_STRINGS).forEach(function (l) { UI[l] = AIVD_UI_STRINGS[l]; });
+  AIVD.applyReviewed(REVIEWED, { ui: UI });
 
   var EXAMPLES = [
     'What happens if the BVAS fails at my polling unit and is not replaced?',

@@ -162,6 +162,50 @@
     Object.keys(pack.lexicon || {}).forEach(function (w) { if (!LEXICON[w]) LEXICON[w] = pack.lexicon[w]; });
   }
 
+
+  // Apply native-speaker review results (data/translations_reviewed.js, written by
+  // scripts/import_reviews.py) over the draft translations. Pass whichever targets exist:
+  // { languages: [...], ui: {code: {...}}, rules: AIVD_RULES, pack: AIVD_LANGUAGE_PACK }.
+  function applyReviewed(rev, t) {
+    if (!rev || !t) return t;
+    if (t.languages) t.languages.forEach(function (l) {
+      var r = (rev.languages || {})[l.code];
+      if (r) { l.status = r.status || l.status; if (r.reviewer) l.reviewer = r.reviewer; if (r.date) l.reviewedOn = r.date; }
+    });
+    if (t.ui) Object.keys(rev.ui || {}).forEach(function (c) {
+      t.ui[c] = t.ui[c] || {};
+      Object.keys(rev.ui[c]).forEach(function (k) { t.ui[c][k] = rev.ui[c][k]; });
+    });
+    if (t.rules) {
+      Object.keys(rev.messages || {}).forEach(function (k) {
+        t.rules.messages[k] = t.rules.messages[k] || {};
+        Object.keys(rev.messages[k]).forEach(function (c) { t.rules.messages[k][c] = rev.messages[k][c]; });
+      });
+      (t.rules.guardrails || []).forEach(function (g) {
+        var m = (rev.guardrails || {})[g.id];
+        if (m) Object.keys(m).forEach(function (c) { g.message[c] = m[c]; });
+      });
+      (t.rules.conflicts || []).forEach(function (cf) {
+        var m = (rev.conflicts || {})[cf.id];
+        if (m) Object.keys(m).forEach(function (c) {
+          if (m[c].resolution) cf['resolution_' + c] = m[c].resolution;
+          if (m[c].tension) cf['tension_' + c] = m[c].tension;
+        });
+      });
+    }
+    if (t.pack) {
+      t.pack.lexicon = t.pack.lexicon || {};
+      Object.keys(rev.glossary || {}).forEach(function (c) {
+        Object.keys(rev.glossary[c]).forEach(function (w) {
+          var cur = t.pack.lexicon[w] || [];
+          rev.glossary[c][w].forEach(function (x) { if (cur.indexOf(x) < 0) cur = cur.concat([x]); });
+          t.pack.lexicon[w] = cur;
+        });
+      });
+    }
+    return t;
+  }
+
   // ---------------------------------------------------------------------------
   // Retrieval (BM25 over provisions)
   // ---------------------------------------------------------------------------
@@ -472,6 +516,7 @@
     createEngine: createEngine,
     detectLanguage: detectLanguage,
     registerLanguagePack: registerLanguagePack,
+    applyReviewed: applyReviewed,
     makeFlagRecord: makeFlagRecord,
     _internals: { tokenize: tokenize, expand: expand, normalize: normalize, stem: stem }
   };

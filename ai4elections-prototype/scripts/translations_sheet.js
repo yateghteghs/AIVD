@@ -26,6 +26,11 @@ const uiSrc = html.slice(html.indexOf('var UI = {') + 'var UI = '.length);
 const UI = Function('return ' + uiSrc.slice(0, uiSrc.indexOf('\n  };') + 4))();
 Object.assign(UI, L.ui);
 
+// Apply imported native-speaker reviews (data/translations_reviewed.js), so sheets show the latest text.
+let reviewed = null;
+try { reviewed = require(path.join(root, 'data', 'translations_reviewed.js')); } catch (e) { /* none yet */ }
+require(path.join(root, 'engine.js')).applyReviewed(reviewed, { languages: L.languages, ui: UI, rules });
+
 const codes = L.languages.map((l) => l.code);
 const rows = [];
 const flat = (v) => (Array.isArray(v) ? v.join(' | ') : v == null ? '' : String(v));
@@ -47,10 +52,21 @@ rules.conflicts.forEach((c) => {
   rows.push(['conflict panel', c.id + '.tension'].concat(codes.map((x) => flat(x === 'en' ? c.tension : c['tension_' + x]))));
 });
 
+// --json <file>: the same rows as structured data (used by scripts/review_workbooks.py)
+const jsonAt = process.argv.indexOf('--json');
+if (jsonAt > 0) {
+  fs.writeFileSync(process.argv[jsonAt + 1], JSON.stringify({
+    languages: L.languages,
+    rows: rows.map((r) => ({ area: r[0], key: r[1], values: Object.fromEntries(codes.map((c, i) => [c, r[2 + i]])) }))
+  }, null, 2));
+  console.log('Wrote ' + process.argv[jsonAt + 1] + ' (' + rows.length + ' phrases)');
+  process.exit(0);
+}
+
 const header = ['area', 'key'].concat(L.languages.map((l) => l.native + ' (' + l.code + ', ' + l.status + ')'));
 const cell = (v) => (/[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v);
 const csv = '﻿' + [header].concat(rows).map((r) => r.map(cell).join(',')).join('\n') + '\n';
-const out = process.argv[2] || path.join(root, 'translations.csv');
+const out = (process.argv[2] && !process.argv[2].startsWith('--')) ? process.argv[2] : path.join(root, 'translations.csv');
 fs.writeFileSync(out, csv);
 
 const missing = {};

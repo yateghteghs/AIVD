@@ -1,0 +1,46 @@
+# Native-speaker review
+
+One workbook per language. Send each reviewer **only their language's file**.
+
+| File | Language | Current state |
+|---|---|---|
+| `AIVD-review-Nigerian-Pidgin.xlsx` | Pidgin | draft: confirm or correct |
+| `AIVD-review-Yoruba.xlsx` | Yorùbá | draft (8 phrases untranslated) |
+| `AIVD-review-Igbo.xlsx` | Igbo | draft (8 phrases untranslated) |
+| `AIVD-review-Hausa.xlsx` | Hausa | draft (8 phrases untranslated) |
+| `AIVD-review-Tiv.xlsx` | Tiv | no translation yet: the reviewer translates |
+
+Each workbook has four tabs:
+
+1. **Read me**: what to do, and the sign-off (name, date, type YES, "credit me as").
+2. **Phrases**: 85 phrases, each with where it appears, the English, the current draft, **OK?** (Yes / No / Unsure) and **Your correction**.
+3. **How voters ask**: 20 topics; the reviewer writes two natural ways people would ask each one.
+4. **Election words**: 37 election terms; the reviewer writes the words people actually use.
+
+It takes about 60–90 minutes. Only the yellow cells need input.
+
+## When a workbook comes back
+
+```bash
+python3 scripts/import_reviews.py --check returned/AIVD-review-Yoruba.xlsx   # see the report first
+python3 scripts/import_reviews.py returned/AIVD-review-Yoruba.xlsx           # write data/translations_reviewed.js
+node tests/run.js && node tests/eval_reviewer_questions.js                   # re-test
+```
+
+Then commit, push and redeploy. The report lists:
+
+- **open** rows: marked No without a correction, Unsure, or left blank. The draft stays; ask the reviewer about them.
+- **rejected** rows: a correction that dropped a placeholder such as `{label}` or `{s}`, or changed the number of `|` choices. Fix the cell and import again.
+
+A language becomes **reviewed**, which removes the "draft" notice in the app, only when every phrase is confirmed or corrected **and** the sign-off is complete. Importing the same language again replaces its previous import. Only the "Credit me as" name is stored in the repository.
+
+## Regenerating the workbooks
+
+After interface text changes:
+
+```bash
+node scripts/translations_sheet.js --json /tmp/phrases.json
+python3 scripts/review_workbooks.py /tmp/phrases.json review/
+```
+
+Tests: `python3 tests/test_review_roundtrip.py` fills a workbook like a reviewer, imports it, and checks that the app uses the result.

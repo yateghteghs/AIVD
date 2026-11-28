@@ -23,6 +23,9 @@ const flag = (n) => args.includes(n);
 const val = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 
 const suite = JSON.parse(fs.readFileSync(path.join(__dirname, 'questions.json'), 'utf8'));
+let reviewed = null;
+try { reviewed = require('../data/translations_reviewed'); } catch (e) { /* optional */ }
+AIVD.applyReviewed(reviewed, { rules, pack: languagePack });
 const engine = AIVD.createEngine({ provisions, rules, meta, guidance, languagePack });
 const byId = new Map(provisions.map((p) => [p.id, p]));
 
