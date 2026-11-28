@@ -9,12 +9,25 @@
  *
  *   GET  /api/team                                   -> { me, members: [...] }
  *   POST /api/team { action: "invite", email, role } -> invites by email and adds to the team
+ *   POST /api/team { action: "invite", email, role, temporaryPassword: true }
+ *                                                    -> creates the account (or resets its password) with a
+ *                                                       temporary password, no email needed; returns it once
  *   POST /api/team { action: "role", user_id, role } -> changes a member's role
  *   POST /api/team { action: "remove", user_id }     -> removes a member's dashboard access
  */
 'use strict';
 
+const crypto = require('crypto');
 const ROLES = ['reviewer', 'super_admin'];
+
+// Readable temporary password: 4 groups of 4 (no look-alike characters), e.g. "k7Qm-x3Rt-9wPa-Hn4c".
+function makePassword() {
+  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.randomBytes(16);
+  let out = '';
+  for (let i = 0; i < 16; i++) out += chars[bytes[i] % chars.length] + (i % 4 === 3 && i < 15 ? '-' : '');
+  return out;
+}
 
 function supabaseUrl() {
   const raw = String(process.env.SUPABASE_URL || '').trim();
@@ -104,10 +117,24 @@ module.exports = async function handler(req, res) {
       const role = ROLES.includes(body.role) ? body.role : 'reviewer';
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return send(res, 400, { error: 'Enter a valid email address.' });
 
-      // Existing account? Otherwise send a Supabase invite email, which creates it.
+      // Existing account? Otherwise create one: with a temporary password (no email needed)
+      // or by sending a Supabase invite email.
       let found = await sb(base, key, '/rest/v1/rpc/user_id_by_email', { method: 'POST', body: { p_email: email } });
       let userId = found.ok ? found.data : null;
       let invited = false;
+      let tempPassword = null;
+      if (body.temporaryPassword) {
+        if (userId && userId === me.user_id) return send(res, 400, { error: 'Use "Change password" to change your own password.' });
+        tempPassword = makePassword();
+        const r = userId
+          ? await sb(base, key, '/auth/v1/admin/users/' + userId, { method: 'PUT', body: { password: tempPassword, email_confirm: true } })
+          : await sb(base, key, '/auth/v1/admin/users', { method: 'POST', body: { email, password: tempPassword, email_confirm: true } });
+        if (!r.ok) {
+          const msg = (r.data && (r.data.msg || r.data.message || r.data.error_description)) || 'Supabase could not create the account.';
+          return send(res, 502, { error: 'Could not set up the account: ' + msg });
+        }
+        if (!userId) userId = r.data && (r.data.id || (r.data.user && r.data.user.id));
+      }
       if (!userId) {
         const origin = String(req.headers['x-forwarded-proto'] || 'https') + '://' + String(req.headers['x-forwarded-host'] || req.headers.host || '');
         const inv = await sb(base, key, '/auth/v1/invite?redirect_to=' + encodeURIComponent(origin + '/admin'), { method: 'POST', body: { email } });
@@ -130,6 +157,14 @@ module.exports = async function handler(req, res) {
         body: { user_id: userId, email, role, invited_by: me.email }
       });
       if (!up.ok) return send(res, 500, { error: 'Could not add to the team list.' });
+      if (tempPassword) {
+        return send(res, 200, {
+          ok: true,
+          message: email + ' can now sign in at /admin with their email and the temporary password below.',
+          temporaryPassword: tempPassword,
+          members: await listMembers(base, key)
+        });
+      }
       return send(res, 200, {
         ok: true,
         message: invited

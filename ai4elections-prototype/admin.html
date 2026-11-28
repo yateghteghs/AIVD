@@ -60,6 +60,9 @@
   .banner.err { background: var(--danger-soft); color: var(--danger); }
   .signin { max-width: 440px; margin: 40px auto; }
   .signin label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .pwform { max-width: 440px; display: grid; gap: 6px; }
+  .pwform input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+  .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
   .signin input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); margin-bottom: 10px; }
   .filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
@@ -106,6 +109,8 @@
   .teamform { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .teamform input { flex: 1 1 220px; min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
   .teamform select, .teamrole { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
+  .teamform .tmp { flex-basis: 100%; font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .teammsg code { font-size: 15px; background: var(--surface-2); padding: 2px 6px; border-radius: 4px; user-select: all; }
   .teammsg { min-height: 1.4em; margin: 8px 0; font-size: 14px; }
   .teammsg.ok { color: var(--brand); } .teammsg.err { color: var(--danger); }
   .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
@@ -126,6 +131,7 @@
       <div><h1>Review Desk</h1><small>AI Voter Desk · reviewers only</small></div>
     </div>
     <span class="who" id="who"></span>
+    <button class="btn" type="button" id="pwBtn" hidden>Change password</button>
     <button class="btn" type="button" id="signOut" hidden>Sign out</button>
   </div>
 </header>
@@ -133,14 +139,28 @@
 <div class="wrap">
   <main id="main">
     <div id="notice" class="banner info" hidden></div>
+    <form class="panel pwform" id="pwForm" hidden>
+      <h2>Change your password</h2>
+      <label for="newPw">New password (at least 10 characters)</label>
+      <input id="newPw" type="password" autocomplete="new-password" minlength="10">
+      <label for="newPw2">Type it again</label>
+      <input id="newPw2" type="password" autocomplete="new-password" minlength="10">
+      <button class="btn primary" type="submit">Save new password</button>
+      <p class="sub" id="pwMsg" aria-live="polite" style="margin-top:8px"></p>
+    </form>
 
     <section class="panel signin" id="signinPanel" hidden>
       <h2>Sign in</h2>
-      <p class="sub">Enter your reviewer email and we'll send you a sign-in link. Only accounts added to the reviewer list can see this dashboard.</p>
+      <p class="sub">For the AIVD review team only. Only accounts on the reviewer list can see this dashboard.</p>
       <form id="signinForm">
         <label for="email">Email</label>
-        <input id="email" type="email" required autocomplete="email" placeholder="you@example.org">
-        <button class="btn primary" type="submit" id="sendLink">Email me a sign-in link</button>
+        <input id="email" type="email" required autocomplete="username" placeholder="you@example.org">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+        <div class="row-btns">
+          <button class="btn primary" type="submit" id="signinBtn">Sign in</button>
+          <button class="btn" type="button" id="sendLink">Email me a sign-in link instead</button>
+        </div>
       </form>
       <p class="sub" id="signinMsg" style="margin-top:10px" aria-live="polite"></p>
     </section>
@@ -203,11 +223,12 @@
         <h2>Team</h2>
         <p class="sub">Who can use the Review Desk. Only super admins see this panel.</p>
         <form class="teamform" id="inviteForm">
-          <label for="inviteEmail" class="muted">Invite by email</label>
+          <label for="inviteEmail" class="muted">Add a person</label>
           <input id="inviteEmail" type="email" required placeholder="name@example.org" autocomplete="off">
           <label for="inviteRole" class="sr">Role</label>
           <select id="inviteRole"><option value="reviewer">Reviewer</option><option value="super_admin">Super admin</option></select>
-          <button class="btn primary" type="submit" id="inviteBtn">Send invite</button>
+          <button class="btn primary" type="submit" id="inviteBtn">Add</button>
+          <label class="tmp"><input type="checkbox" id="inviteTmp" checked> Create with a temporary password (no email needed)</label>
         </form>
         <p id="teamMsg" class="teammsg" aria-live="polite"></p>
         <div class="scroll" id="teamList"><p class="empty">Loading team…</p></div>
@@ -284,9 +305,29 @@
     });
   }
 
+  // Email + password sign-in (works without any email being sent).
   $('signinForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    var email = $('email').value.trim(), pw = $('password').value;
+    if (!pw) { $('signinMsg').textContent = 'Enter your password, or use "Email me a sign-in link instead".'; return; }
+    $('signinBtn').disabled = true; $('signinMsg').textContent = 'Signing in…';
+    fetch(BASE + '/auth/v1/token?grant_type=password', {
+      method: 'POST', headers: authHeaders(), body: JSON.stringify({ email: email, password: pw })
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok || !x.j.access_token) throw new Error('Email or password is not right. Check them, or ask a super admin to reset your account.');
+        ss(SESSION_KEY, { access_token: x.j.access_token, refresh_token: x.j.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (x.j.expires_in || 3600) });
+        $('password').value = ''; $('signinMsg').textContent = '';
+        start();
+      })
+      .catch(function (err) { $('signinMsg').textContent = err.message || 'Sign-in failed. Please try again.'; })
+      .then(function () { $('signinBtn').disabled = false; });
+  });
+
+  // Email sign-in link (needs Supabase email to be working).
+  $('sendLink').addEventListener('click', function () {
     var email = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('signinMsg').textContent = 'Enter your email first.'; return; }
     $('sendLink').disabled = true;
     var redirect = location.origin + location.pathname;
     fetch(BASE + '/auth/v1/otp?redirect_to=' + encodeURIComponent(redirect), {
@@ -294,9 +335,23 @@
       body: JSON.stringify({ email: email, create_user: false })
     }).catch(function () {}).then(function () {
       // Same message either way, so the page doesn't reveal which emails are reviewers.
-      $('signinMsg').textContent = 'If ' + email + ' is a reviewer account, a sign-in link is on its way. Open it on this device.';
+      $('signinMsg').textContent = 'If ' + email + ' is a reviewer account, a sign-in link is on its way. Open it on this device. (If no email arrives, sign in with your password.)';
       $('sendLink').disabled = false;
     });
+  });
+
+  // Change password (signed-in reviewers).
+  $('pwBtn').addEventListener('click', function () { $('pwForm').hidden = !$('pwForm').hidden; if (!$('pwForm').hidden) $('newPw').focus(); });
+  $('pwForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = $('newPw').value, b = $('newPw2').value;
+    if (a.length < 10) { $('pwMsg').textContent = 'Use at least 10 characters.'; return; }
+    if (a !== b) { $('pwMsg').textContent = 'The two passwords don\'t match.'; return; }
+    if (DEMO) { $('pwMsg').textContent = 'Demo mode: nothing was changed.'; return; }
+    $('pwMsg').textContent = 'Saving…';
+    api('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: a }) })
+      .then(function () { $('pwMsg').textContent = 'Password changed.'; $('newPw').value = ''; $('newPw2').value = ''; })
+      .catch(function (err) { $('pwMsg').textContent = err.message === 'signed_out' ? 'Please sign in again.' : 'Could not change the password: ' + err.message; });
   });
 
   $('signOut').addEventListener('click', function () {
@@ -548,9 +603,10 @@
   });
 
   // ---------------- startup ----------------
-  function showSignin() { $('dash').hidden = true; $('signOut').hidden = true; $('who').textContent = ''; $('signinPanel').hidden = false; }
+  function showSignin() { $('dash').hidden = true; $('signOut').hidden = true; $('pwBtn').hidden = true; $('pwForm').hidden = true; $('who').textContent = ''; $('signinPanel').hidden = false; }
   function showDash(email, role) {
     state.email = email; state.role = role || 'reviewer';
+    $('pwBtn').hidden = false;
     $('who').textContent = email + (state.role === 'super_admin' ? ' · super admin' : '');
     $('signOut').hidden = false;
     $('signinPanel').hidden = true; $('dash').hidden = false; load();
@@ -629,8 +685,17 @@
     e.preventDefault();
     var email = $('inviteEmail').value.trim(), role = $('inviteRole').value;
     $('inviteBtn').disabled = true; teamMsg('Sending invite…');
-    teamApi('POST', { action: 'invite', email: email, role: role })
-      .then(function (j) { state.team = j.members; renderTeam(); teamMsg(j.message, 'ok'); $('inviteEmail').value = ''; })
+    teamApi('POST', { action: 'invite', email: email, role: role, temporaryPassword: $('inviteTmp').checked })
+      .then(function (j) {
+        state.team = j.members; renderTeam(); $('inviteEmail').value = '';
+        teamMsg(j.message, 'ok');
+        if (j.temporaryPassword) {
+          var m = $('teamMsg');
+          m.appendChild(document.createTextNode(' Temporary password: '));
+          var c = document.createElement('code'); c.textContent = j.temporaryPassword; m.appendChild(c);
+          m.appendChild(document.createTextNode(' Share it privately (not in a group chat). It is shown only once; they should change it after signing in.'));
+        }
+      })
       .catch(function (err) { teamMsg(err.message === 'signed_out' ? 'Please sign in again.' : err.message, 'err'); })
       .then(function () { $('inviteBtn').disabled = false; });
   });
@@ -642,6 +707,7 @@
     if (body.action === 'invite') {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) return Promise.reject(new Error('Enter a valid email address.'));
       t.push({ user_id: 'd' + (t.length + 1), email: body.email.toLowerCase(), role: body.role, added_at: new Date().toISOString(), invited_by: me.email });
+      if (body.temporaryPassword) return done(body.email + ' was added.').then(function (j) { j.temporaryPassword = 'demo-' + Math.random().toString(36).slice(2, 10); return j; });
       return done('Invite sent to ' + body.email + '.');
     }
     if (body.action === 'role') { target.role = body.role; return done(target.email + ' is now ' + (body.role === 'super_admin' ? 'a super admin.' : 'a reviewer.')); }

@@ -40,6 +40,15 @@ const fake = http.createServer(async (req, res) => {
     authUsers.push(nu); invites.push({ email: e, redirect: u.searchParams.get('redirect_to') });
     return json(200, nu);
   }
+  if (u.pathname === '/auth/v1/admin/users' && req.method === 'POST') {
+    const b = JSON.parse(body); const nu = { id: '55555555-5555-5555-5555-55555555555' + authUsers.length, email: b.email, password: b.password, confirmed: b.email_confirm };
+    authUsers.push(nu); return json(200, nu);
+  }
+  if (u.pathname.startsWith('/auth/v1/admin/users/') && req.method === 'PUT') {
+    const id = u.pathname.split('/').pop(); const f = authUsers.find((x) => x.id === id);
+    if (!f) return json(404, { msg: 'not found' });
+    Object.assign(f, { password: JSON.parse(body).password }); return json(200, f);
+  }
   if (u.pathname === '/rest/v1/reviewers') {
     const eq = (u.searchParams.get('user_id') || '').replace('eq.', '');
     if (req.method === 'GET') return json(200, eq ? reviewers.filter((r) => r.user_id === eq) : reviewers);
@@ -98,6 +107,17 @@ function call(handler, method, token, body) {
   r = await call(handler, 'POST', 'tok-super', { action: 'invite', email: 'outsider@example.org', role: 'super_admin' });
   check('existing account is added without a new invite', r.status === 200 && invites.length === 1 && reviewers.some((x) => x.email === 'outsider@example.org' && x.role === 'super_admin'));
 
+  r = await call(handler, 'POST', 'tok-super', { action: 'invite', email: 'temp.person@example.org', role: 'reviewer', temporaryPassword: true });
+  const created = authUsers.find((x) => x.email === 'temp.person@example.org');
+  check('temporary password: account created without email, confirmed, password returned once',
+    r.status === 200 && /^[A-Za-z2-9]{4}(-[A-Za-z2-9]{4}){3}$/.test(r.body.temporaryPassword || '') && created && created.confirmed === true && created.password === r.body.temporaryPassword && invites.length === 1);
+  check('temporary-password person added to the team', reviewers.some((x) => x.email === 'temp.person@example.org' && x.role === 'reviewer'));
+  r = await call(handler, 'POST', 'tok-super', { action: 'invite', email: 'rev@example.org', role: 'reviewer', temporaryPassword: true });
+  check('temporary password for an existing account resets it (fixes a stuck invite)', r.status === 200 && authUsers.find((x) => x.email === 'rev@example.org').password === r.body.temporaryPassword);
+  r = await call(handler, 'POST', 'tok-super', { action: 'invite', email: 'boss@example.org', role: 'super_admin', temporaryPassword: true });
+  check('a super admin cannot reset their own password here', r.status === 400);
+  r = await call(handler, 'POST', 'tok-rev', { action: 'invite', email: 'x@example.org', role: 'reviewer', temporaryPassword: true });
+  check('an ordinary reviewer cannot create accounts', r.status === 403);
   r = await call(handler, 'POST', 'tok-super', { action: 'role', user_id: users['tok-rev'].id, role: 'emperor' });
   check('unknown role rejected', r.status === 400);
   r = await call(handler, 'POST', 'tok-super', { action: 'role', user_id: users['tok-rev'].id, role: 'super_admin' });

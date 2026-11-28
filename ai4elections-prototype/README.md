@@ -125,7 +125,13 @@ Open `/admin?demo` to see it with generated sample data, no Supabase needed.
    select id, email from auth.users where email = 'reviewer@example.org'
    on conflict do nothing;
    ```
-6. The reviewer opens `/admin`, enters their email and clicks the emailed sign-in link.
+6. The reviewer opens `/admin` and signs in with **email and password**, or with an emailed sign-in link if Supabase email is working.
+
+**No email needed:** Supabase's built-in email sender is heavily limited, so invites often don't arrive. Instead,
+create accounts with a password: in Supabase, **Authentication → Users → Add user → Create new user**, enter the
+email and a password, tick **Auto Confirm User**, then add them to `public.reviewers` as above. Once you are a super
+admin, the Team panel does this for you ("Create with a temporary password"), and anyone can change their password
+on the Review Desk.
 
 ### Team management (super admins)
 
