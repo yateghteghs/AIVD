@@ -33,6 +33,7 @@
     --s-answer: #3987e5; --s-nc: #d95926; --s-refused: #199e70; color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   button, input, select { font: inherit; color: inherit; }
@@ -748,8 +749,9 @@
       return Promise.all([api('/auth/v1/user'), me]).then(function (res) {
         var user = res[0] || {}, rev = res[1] || [];
         if (!rev.length) {
-          notice('You are signed in as ' + (user.email || 'this account') + ', but it is not on the reviewer list. Ask an admin to add you (see the README).', 'err');
-          $('who').textContent = user.email || ''; $('signOut').hidden = false; return;
+          notice('You are signed in as ' + (user.email || 'this account') + ', but it is not on the reviewer list yet. Ask a super admin to add you (see the README).', 'err');
+          $('who').textContent = user.email || ''; $('signOut').hidden = false;
+          $('signinPanel').hidden = true; $('dash').hidden = true; return;
         }
         showDash(user.email || rev[0].email, rev[0].role);
       });
