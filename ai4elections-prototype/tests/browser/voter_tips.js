@@ -49,6 +49,22 @@ const path = require('path');
   check('Tiv: tips fall back to English', (await p.textContent('#tipsTitle')) === 'Voter tips');
   await p.selectOption('#langSel', 'en');
 
+  // The sticky panel must never cover the footer, on short and tall screens, with and without answers.
+  for (const [w, h] of [[1280, 650], [1366, 768], [1920, 1080]]) {
+    const q = await b.newPage({ viewport: { width: w, height: h } });
+    await q.goto(url); await q.waitForSelector('#tipsPanel .tip');
+    const overlaps = async () => {
+      await q.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await q.waitForTimeout(150);
+      return q.evaluate(() => document.getElementById('tipsPanel').getBoundingClientRect().bottom > document.getElementById('siteFooterWrap').getBoundingClientRect().top + 1);
+    };
+    const empty = await overlaps();
+    for (const x of ['What happens if the BVAS fails at my polling unit and is not replaced?', 'Is my vote secret?']) { await q.fill('#q', x); await q.press('#q', 'Enter'); }
+    await q.waitForSelector('#feed .card:nth-child(2)');
+    check(`${w}x${h}: tips panel does not cover the footer (before and after answers)`, !empty && !(await overlaps()));
+    if (w === 1366) await q.screenshot({ path: out + '/tips_footer.png' });
+    await q.close();
+  }
+
   // Phone
   const m = await b.newPage({ viewport: { width: 375, height: 800 } });
   m.on('pageerror', (e) => errs.push(e.message));

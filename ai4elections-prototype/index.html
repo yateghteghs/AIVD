@@ -164,9 +164,9 @@
   .card-tip .tip-src { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
   @media (min-width: 1100px) {
     .wrap { max-width: 1240px; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
-    .layout > footer.site { grid-column: 1 / -1; }
-    .tips { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; margin: 16px 0 0; padding: 2px 4px 8px 2px; }
+    /* Footer sits outside .cols, so the sticky panel stops before it instead of covering it. */
+    .cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+    .tips { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; margin: 16px 0 24px; padding: 2px 4px 8px 2px; }
     .card-tip { display: none; }   /* the side panel shows it instead */
   }
   footer.site p { margin: 0 0 8px; }
@@ -193,6 +193,7 @@
 </header>
 
 <div class="layout wrap">
+<div class="cols">
 <main>
   <div id="corpusBanner" class="banner warn" role="note"></div>
 
@@ -223,6 +224,7 @@
   <div class="tipcats" id="tipCats" role="group" aria-label="Tip topics"></div>
   <div class="tiplist" id="tipList"></div>
 </aside>
+</div>
   <footer class="site" id="siteFooterWrap">
     <p id="siteFooter"></p>
     <nav class="footlinks" aria-label="Site">
