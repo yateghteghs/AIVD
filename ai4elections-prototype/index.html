@@ -138,13 +138,29 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
 
   dialog { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); width: min(720px, calc(100vw - 32px)); padding: 0; }
   dialog::backdrop { background: rgba(0,0,0,.4); }
-  dialog.welcome { width: min(440px, calc(100vw - 32px)); padding: 22px 20px 20px; }
-  dialog.welcome h2 { font-size: 19px; margin: 0 0 6px; }
-  dialog.welcome p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  /* First-visit welcome page: full screen, before the app */
+  dialog.welcome { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0;
+    padding: 0; background: var(--bg); color: var(--text); overflow-y: auto; }
+  dialog.welcome::backdrop { background: var(--bg); }
+  .welcome-inner { max-width: 520px; margin: 0 auto; padding: 28px 18px 32px; }
+  .welcome-brand { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  .welcome h2 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
+  .welcome-lead { font-size: 16px; margin: 0 0 16px; }
+  .welcome-lang { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; margin: 0 0 18px; }
+  .welcome-lang select { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 8px 12px; font-size: 15px; min-height: 40px; }
+  .welcome-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; }
+  .welcome-block h3 { font-size: 16px; margin: 0 0 10px; }
+  .welcome-block p { margin: 10px 0 0; font-size: 14px; }
+  .welcome .small { font-size: 13px; }
+  .offline-card { background: var(--info-soft); border-color: color-mix(in srgb, var(--info) 35%, transparent); }
+  .offline-card p { margin: 0; }
   .themechoices { display: grid; gap: 10px; }
   .themechoice { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; min-height: 52px;
-    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; font-size: 16px; font-weight: 600; }
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); cursor: pointer; font-size: 16px; font-weight: 600; }
   .themechoice:hover { border-color: var(--brand); }
+  .themechoice[aria-pressed="true"] { border: 2px solid var(--brand); background: var(--brand-soft); }
+  .themechoice[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--brand); font-weight: 700; }
+  .welcome-go { width: 100%; font-size: 17px; min-height: 52px; margin-top: 6px; }
   .swatch { width: 40px; height: 28px; border-radius: 7px; border: 1px solid #8a948e; flex: none; }
   .swatch.light { background: linear-gradient(135deg, #ffffff 50%, #e2f2ea 50%); }
   .swatch.dark { background: linear-gradient(135deg, #0f1412 50%, #173326 50%); }
@@ -266,13 +282,28 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   </footer>
 </div>
 
-<dialog id="themeDlg" class="welcome" aria-labelledby="themeTitle" aria-describedby="themeIntro">
-  <h2 id="themeTitle" data-i18n="themeTitle">Choose how AI Voter Desk looks</h2>
-  <p id="themeIntro" data-i18n="themeIntro">You can change this at any time from the Display menu at the top.</p>
-  <div class="themechoices">
-    <button type="button" class="themechoice" data-theme-choice="light"><span class="swatch light" aria-hidden="true"></span><span data-i18n="themeLight">Light</span></button>
-    <button type="button" class="themechoice" data-theme-choice="dark"><span class="swatch dark" aria-hidden="true"></span><span data-i18n="themeDark">Dark</span></button>
-    <button type="button" class="themechoice" data-theme-choice="auto"><span class="swatch auto" aria-hidden="true"></span><span data-i18n="themeAuto">Same as my phone</span></button>
+<dialog id="themeDlg" class="welcome" aria-labelledby="welcomeTitle" aria-describedby="welcomeLead">
+  <div class="welcome-inner">
+    <div class="welcome-brand"><div class="logo" aria-hidden="true">AIVD</div><span>Index Prima · AI4Elections</span></div>
+    <h2 id="welcomeTitle" data-i18n="welcomeTitle">Welcome to AI Voter Desk</h2>
+    <p class="welcome-lead" id="welcomeLead" data-i18n="welcomeLead"></p>
+    <label class="welcome-lang"><span data-i18n="language">Language</span>
+      <select id="welcomeLang"></select>
+    </label>
+    <section class="welcome-block" aria-labelledby="themeTitle">
+      <h3 id="themeTitle" data-i18n="themeTitle">Choose how AI Voter Desk looks</h3>
+      <div class="themechoices" role="group" aria-labelledby="themeTitle">
+        <button type="button" class="themechoice" data-theme-choice="light" aria-pressed="false"><span class="swatch light" aria-hidden="true"></span><span data-i18n="themeLight">Light</span></button>
+        <button type="button" class="themechoice" data-theme-choice="dark" aria-pressed="false"><span class="swatch dark" aria-hidden="true"></span><span data-i18n="themeDark">Dark</span></button>
+        <button type="button" class="themechoice" data-theme-choice="auto" aria-pressed="true"><span class="swatch auto" aria-hidden="true"></span><span data-i18n="themeAuto">Same as my phone</span></button>
+      </div>
+      <p class="muted small" data-i18n="themeIntro">You can change this at any time from the Display menu at the top.</p>
+    </section>
+    <section class="welcome-block offline-card" aria-labelledby="offlineTitle">
+      <h3 id="offlineTitle"><span aria-hidden="true">📶 </span><span data-i18n="offlineTitle">Works offline</span></h3>
+      <p data-i18n="offlineText"></p>
+    </section>
+    <button type="button" class="btn primary welcome-go" id="welcomeGo" data-i18n="continueBtn">Continue to the app</button>
   </div>
 </dialog>
 
@@ -338,7 +369,8 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       speechError: 'Voice input isn\'t working right now. Please type your question.', speakAuto: 'Speaking Yorùbá, Igbo or Hausa? Choose it in the language menu first.',
       kbdTip: 'Tip: you can also tap 🎤 on your phone keyboard to speak your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'This translation is a draft and is being checked by native speakers. Quoted law stays in English.',
-      themeLabel: 'Display', themeAuto: 'Same as my phone', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk looks', themeIntro: 'You can change this at any time from the Display menu at the top.', moreExamples: 'More examples', fewerExamples: 'Fewer examples', tipsSwipe: 'Swipe for more tips'
+      themeLabel: 'Display', themeAuto: 'Same as my phone', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk looks', themeIntro: 'You can change this at any time from the Display menu at the top.', moreExamples: 'More examples', fewerExamples: 'Fewer examples', tipsSwipe: 'Swipe for more tips',
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app'
     },
     pcm: {
       askLabel: 'Ask about voting and di Electoral Act', placeholder: 'e.g. Another person fit collect my PVC for me?',
@@ -369,7 +401,8 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       speechError: 'Voice no dey work now. Abeg type your question.', speakAuto: 'You wan talk Yorùbá, Igbo or Hausa? Choose am for di language menu first.',
       kbdTip: 'Tip: you fit press di 🎤 for your phone keyboard to talk your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'Dis Pidgin na draft; people wey sabi Pidgin well-well dey check am. Di law wey we quote dey for English.',
-      themeLabel: 'Display', themeAuto: 'Same as my phone', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk go look', themeIntro: 'You fit change am anytime from di Display menu for top.', moreExamples: 'More examples', fewerExamples: 'Less examples', tipsSwipe: 'Swipe to see more tips'
+      themeLabel: 'Display', themeAuto: 'Same as my phone', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk go look', themeIntro: 'You fit change am anytime from di Display menu for top.', moreExamples: 'More examples', fewerExamples: 'Less examples', tipsSwipe: 'Swipe to see more tips',
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone. Voice and to send report need network.', continueBtn: 'Enter di app'
     }
   };
 
@@ -616,16 +649,27 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   }
   fillThemeMenu();
   $('themeSel').addEventListener('change', function () { setTheme(this.value); });
-  // First visit: ask once. (Skipped when the browser can't remember the answer, so it never nags,
-  // and under automated browsers unless ?welcome is in the address, which tests use to check it.)
+  // First visit: a welcome page before the app: language, display (previewed live) and the
+  // offline note. Shown once. Skipped when the browser can't remember the answer, so it never
+  // nags, and under automated browsers unless ?welcome is in the address (tests use that).
   var storageWorks = (function () { try { localStorage.setItem('aivd.t', '1'); localStorage.removeItem('aivd.t'); return true; } catch (e) { return false; } })();
   var dlg = $('themeDlg');
   if (dlg.showModal && (/[?&]welcome\b/.test(location.search) || (storageWorks && store(THEME_KEY) == null && !navigator.webdriver))) {
-    dlg.querySelectorAll('[data-theme-choice]').forEach(function (b) {
-      b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme-choice')); dlg.close(); });
+    var pick = 'auto';
+    var choices = dlg.querySelectorAll('[data-theme-choice]');
+    var showPick = function () { choices.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-choice') === pick)); }); };
+    choices.forEach(function (b) {
+      b.addEventListener('click', function () { pick = b.getAttribute('data-theme-choice'); applyTheme(pick); showPick(); });   // live preview
     });
-    dlg.addEventListener('cancel', function () { setTheme('auto'); });   // Esc = same as the phone
-    dlg.showModal();
+    var wl = $('welcomeLang');
+    wl.innerHTML = '<option value="auto">' + esc(t('auto') || 'Auto-detect') + '</option>' +
+      LANGS.map(function (l) { return '<option value="' + l.code + '">' + esc(l.native) + '</option>'; }).join('');
+    wl.value = store(LANG_KEY) || langPref;
+    wl.addEventListener('change', function () { setLang(this.value); });
+    $('welcomeGo').addEventListener('click', function () { setTheme(pick); dlg.close(); $('q').focus(); });
+    dlg.addEventListener('cancel', function () { setTheme(pick); });   // Esc keeps what is selected
+    showPick();
+    dlg.showModal();   // focus starts at the top (language menu)
   }
 
   // ---------- asking ----------

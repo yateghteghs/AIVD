@@ -23,17 +23,30 @@ const http = require('http'), fs = require('fs'), path = require('path');
   const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(base + '?welcome');
   await p.waitForSelector('#themeDlg[open]');
-  check('first visit: the Display prompt opens with 3 choices', (await p.$$('#themeDlg [data-theme-choice]')).length === 3);
-  check('prompt is a modal dialog with a heading and keyboard focus inside it', await p.evaluate(() => document.getElementById('themeDlg').contains(document.activeElement)));
+  check('first visit: a full-screen welcome page opens before the app', await p.evaluate(() => {
+    const r = document.getElementById('themeDlg').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; }));
+  check('welcome page offers Light, Dark and Same as my phone', (await p.$$('#themeDlg [data-theme-choice]')).length === 3);
+  check('welcome page says the app works offline after this first visit', /without internet/.test(await p.textContent('#themeDlg .offline-card')) && /first visit/.test(await p.textContent('#themeDlg .offline-card')));
+  check('the app behind is inert until Continue (focus stays in the welcome page)', await p.evaluate(() => document.getElementById('themeDlg').contains(document.activeElement)));
+  check('the welcome page opens at the top', await p.$eval('#themeDlg', (e) => e.scrollTop === 0));
   await p.screenshot({ path: out + '/welcome_phone.png' });
   if (axePath) {
     await p.addScriptTag({ path: axePath });
     const r = await p.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
-    check('accessibility (WCAG 2.2 AA) with the prompt open: 0 violations', r.violations.length === 0);
+    check('accessibility (WCAG 2.2 AA) of the welcome page: 0 violations', r.violations.length === 0);
     if (r.violations.length) console.log(r.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target).join(' ')).join('\n'));
   }
   await p.click('#themeDlg [data-theme-choice="dark"]');
-  check('choosing Dark closes the prompt and switches to dark', !(await p.$('#themeDlg[open]')) && (await p.getAttribute('html', 'data-theme')) === 'dark');
+  check('choosing Dark previews it at once, welcome page stays open', (await p.getAttribute('html', 'data-theme')) === 'dark' && !!(await p.$('#themeDlg[open]')) &&
+    (await p.getAttribute('#themeDlg [data-theme-choice="dark"]', 'aria-pressed')) === 'true');
+  check('welcome page text is white in dark', (await textColor(p, '#welcomeTitle')) === WHITE && (await textColor(p, '#themeDlg .offline-card p')) === WHITE);
+  await p.screenshot({ path: out + '/welcome_dark.png' });
+  await p.selectOption('#welcomeLang', 'yo');
+  check('language can be chosen on the welcome page (Yoruba)', (await p.textContent('#welcomeTitle')).includes('káàbọ̀') && (await p.$eval('#langSel', (e) => e.value)) === 'yo');
+  await p.selectOption('#welcomeLang', 'en');
+  await p.click('#welcomeGo');
+  check('Continue enters the app in dark mode', !(await p.$('#themeDlg[open]')) && (await p.getAttribute('html', 'data-theme')) === 'dark' &&
+    await p.evaluate(() => localStorage.getItem('aivd.theme.v1')) === '"dark"');
   check('dark mode: main text is white', (await textColor(p, 'body')) === WHITE && (await textColor(p, '#tipList .tip h3')) === WHITE);
   check('dark mode: tip text and answers are white', (await textColor(p, '#tipList .tip p')) === WHITE);
   check('header menu shows the choice', (await p.$eval('#themeSel', (e) => e.value)) === 'dark');
@@ -61,7 +74,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
   const p2 = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await p2.goto(base + '?welcome'); await p2.waitForSelector('#themeDlg[open]');
   await p2.keyboard.press('Escape');
-  check('Esc closes the prompt and keeps "Same as my phone"', !(await p2.$('#themeDlg[open]')) && await p2.evaluate(() => localStorage.getItem('aivd.theme.v1')) === '"auto"');
+  check('Esc closes the welcome page and keeps the selected "Same as my phone"', !(await p2.$('#themeDlg[open]')) && await p2.evaluate(() => localStorage.getItem('aivd.theme.v1')) === '"auto"');
   await p2.selectOption('#langSel', 'ha');
   check('Display menu is translated (Hausa)', (await p2.$eval('#themeSel', (e) => e.options[2].textContent)).includes('Duhu'));
 
