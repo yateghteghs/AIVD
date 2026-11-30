@@ -57,6 +57,16 @@ var AIVD_VOICE_CLIPS = /*JSON*/{
    "h": "957aa3ff",
    "s": 6.7
   },
+  "msg:guidanceCaveat:ha": {
+   "f": "audio/ha/msg-guidancecaveat.mp3",
+   "h": "9ecbd0ec",
+   "s": 7.6
+  },
+  "msg:guidanceCaveat:ig": {
+   "f": "audio/ig/msg-guidancecaveat.mp3",
+   "h": "96a51196",
+   "s": 6.5
+  },
   "msg:guidanceCaveat:pcm": {
    "f": "audio/pcm/msg-guidancecaveat.mp3",
    "h": "a48a279e",
