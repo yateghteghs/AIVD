@@ -177,6 +177,211 @@ var AIVD_VOICE_CLIPS = /*JSON*/{
    "h": "0d8b3ea2",
    "s": 12.4
   },
+  "prov:s12-1": {
+   "f": "audio/en/prov-s12-1.mp3",
+   "h": "dbfe42e0",
+   "s": 27.8
+  },
+  "prov:s12-2": {
+   "f": "audio/en/prov-s12-2.mp3",
+   "h": "9243267c",
+   "s": 7.9
+  },
+  "prov:s121": {
+   "f": "audio/en/prov-s121.mp3",
+   "h": "209f3fea",
+   "s": 39.0
+  },
+  "prov:s125-1": {
+   "f": "audio/en/prov-s125-1.mp3",
+   "h": "0c077eeb",
+   "s": 81.5
+  },
+  "prov:s125-2": {
+   "f": "audio/en/prov-s125-2.mp3",
+   "h": "4379fbf0",
+   "s": 22.7
+  },
+  "prov:s125-4": {
+   "f": "audio/en/prov-s125-4.mp3",
+   "h": "f6e95edb",
+   "s": 12.0
+  },
+  "prov:s127": {
+   "f": "audio/en/prov-s127.mp3",
+   "h": "a1211c3a",
+   "s": 48.3
+  },
+  "prov:s13-1": {
+   "f": "audio/en/prov-s13-1.mp3",
+   "h": "9bb2df58",
+   "s": 18.6
+  },
+  "prov:s13-3": {
+   "f": "audio/en/prov-s13-3.mp3",
+   "h": "cc5a4256",
+   "s": 16.9
+  },
+  "prov:s13-4": {
+   "f": "audio/en/prov-s13-4.mp3",
+   "h": "68445d63",
+   "s": 39.5
+  },
+  "prov:s130-1": {
+   "f": "audio/en/prov-s130-1.mp3",
+   "h": "842ff472",
+   "s": 53.5
+  },
+  "prov:s130-2": {
+   "f": "audio/en/prov-s130-2.mp3",
+   "h": "b2ba881d",
+   "s": 27.3
+  },
+  "prov:s130-3": {
+   "f": "audio/en/prov-s130-3.mp3",
+   "h": "834d964a",
+   "s": 14.0
+  },
+  "prov:s130-4": {
+   "f": "audio/en/prov-s130-4.mp3",
+   "h": "e11733bd",
+   "s": 11.2
+  },
+  "prov:s131": {
+   "f": "audio/en/prov-s131.mp3",
+   "h": "7399bed7",
+   "s": 40.4
+  },
+  "prov:s18-1": {
+   "f": "audio/en/prov-s18-1.mp3",
+   "h": "b8658d8d",
+   "s": 26.7
+  },
+  "prov:s18-2": {
+   "f": "audio/en/prov-s18-2.mp3",
+   "h": "d3f7bd0c",
+   "s": 7.9
+  },
+  "prov:s18-3": {
+   "f": "audio/en/prov-s18-3.mp3",
+   "h": "619f4284",
+   "s": 18.7
+  },
+  "prov:s19-1": {
+   "f": "audio/en/prov-s19-1.mp3",
+   "h": "990c65fc",
+   "s": 23.4
+  },
+  "prov:s19-2": {
+   "f": "audio/en/prov-s19-2.mp3",
+   "h": "5736bdb7",
+   "s": 20.5
+  },
+  "prov:s22": {
+   "f": "audio/en/prov-s22.mp3",
+   "h": "f289e464",
+   "s": 32.9
+  },
+  "prov:s24-6": {
+   "f": "audio/en/prov-s24-6.mp3",
+   "h": "eab3a2b6",
+   "s": 15.9
+  },
+  "prov:s25-1": {
+   "f": "audio/en/prov-s25-1.mp3",
+   "h": "01266ebe",
+   "s": 21.2
+  },
+  "prov:s25-3": {
+   "f": "audio/en/prov-s25-3.mp3",
+   "h": "71250ab0",
+   "s": 7.5
+  },
+  "prov:s40-2": {
+   "f": "audio/en/prov-s40-2.mp3",
+   "h": "798fdf2f",
+   "s": 10.7
+  },
+  "prov:s45": {
+   "f": "audio/en/prov-s45.mp3",
+   "h": "90bd6d03",
+   "s": 7.7
+  },
+  "prov:s46-1": {
+   "f": "audio/en/prov-s46-1.mp3",
+   "h": "27f18641",
+   "s": 20.6
+  },
+  "prov:s47-1": {
+   "f": "audio/en/prov-s47-1.mp3",
+   "h": "7b3adabf",
+   "s": 15.2
+  },
+  "prov:s47-3": {
+   "f": "audio/en/prov-s47-3.mp3",
+   "h": "c28f15e5",
+   "s": 29.0
+  },
+  "prov:s50-1": {
+   "f": "audio/en/prov-s50-1.mp3",
+   "h": "fe7d253e",
+   "s": 7.1
+  },
+  "prov:s54-1": {
+   "f": "audio/en/prov-s54-1.mp3",
+   "h": "dacd3083",
+   "s": 29.6
+  },
+  "prov:s54-2": {
+   "f": "audio/en/prov-s54-2.mp3",
+   "h": "687a6aa3",
+   "s": 19.6
+  },
+  "prov:s56": {
+   "f": "audio/en/prov-s56.mp3",
+   "h": "858905a7",
+   "s": 7.6
+  },
+  "prov:s58-1": {
+   "f": "audio/en/prov-s58-1.mp3",
+   "h": "563e31b0",
+   "s": 22.6
+  },
+  "prov:s59": {
+   "f": "audio/en/prov-s59.mp3",
+   "h": "9abb3539",
+   "s": 13.4
+  },
+  "prov:s60-1": {
+   "f": "audio/en/prov-s60-1.mp3",
+   "h": "b110e609",
+   "s": 9.8
+  },
+  "prov:s60-3": {
+   "f": "audio/en/prov-s60-3.mp3",
+   "h": "81e21d0f",
+   "s": 41.6
+  },
+  "prov:s60-4": {
+   "f": "audio/en/prov-s60-4.mp3",
+   "h": "f7870fe0",
+   "s": 6.3
+  },
+  "prov:s75-3": {
+   "f": "audio/en/prov-s75-3.mp3",
+   "h": "1b06c4be",
+   "s": 16.4
+  },
+  "prov:s82-3": {
+   "f": "audio/en/prov-s82-3.mp3",
+   "h": "6a59dee6",
+   "s": 22.0
+  },
+  "prov:s82-4": {
+   "f": "audio/en/prov-s82-4.mp3",
+   "h": "2399e4e7",
+   "s": 18.4
+  },
   "prov:s9-3": {
    "f": "audio/en/prov-s9-3.mp3",
    "h": "270be5e3",
@@ -191,6 +396,11 @@ var AIVD_VOICE_CLIPS = /*JSON*/{
    "f": "audio/en/prov-s9-6.mp3",
    "h": "ca81de84",
    "s": 12.0
+  },
+  "prov:s98-1": {
+   "f": "audio/en/prov-s98-1.mp3",
+   "h": "668badc8",
+   "s": 12.5
   },
   "tip:assisted:en": {
    "f": "audio/en/tip-assisted.mp3",
@@ -216,6 +426,31 @@ var AIVD_VOICE_CLIPS = /*JSON*/{
    "f": "audio/yo/tip-assisted.mp3",
    "h": "2de34857",
    "s": 8.2
+  },
+  "tip:before-forwarding:en": {
+   "f": "audio/en/tip-before-forwarding.mp3",
+   "h": "f6037dbf",
+   "s": 10.9
+  },
+  "tip:before-forwarding:ha": {
+   "f": "audio/ha/tip-before-forwarding.mp3",
+   "h": "289e5223",
+   "s": 11.6
+  },
+  "tip:before-forwarding:ig": {
+   "f": "audio/ig/tip-before-forwarding.mp3",
+   "h": "446249c8",
+   "s": 10.9
+  },
+  "tip:before-forwarding:pcm": {
+   "f": "audio/pcm/tip-before-forwarding.mp3",
+   "h": "08a0f98c",
+   "s": 11.5
+  },
+  "tip:before-forwarding:yo": {
+   "f": "audio/yo/tip-before-forwarding.mp3",
+   "h": "f0e67ee8",
+   "s": 10.7
   },
   "tip:bring-pvc:en": {
    "f": "audio/en/tip-bring-pvc.mp3",
@@ -316,6 +551,31 @@ var AIVD_VOICE_CLIPS = /*JSON*/{
    "f": "audio/yo/tip-check-register.mp3",
    "h": "1ed827bb",
    "s": 12.6
+  },
+  "tip:check-results:en": {
+   "f": "audio/en/tip-check-results.mp3",
+   "h": "d0e3c502",
+   "s": 9.2
+  },
+  "tip:check-results:ha": {
+   "f": "audio/ha/tip-check-results.mp3",
+   "h": "e727de33",
+   "s": 9.9
+  },
+  "tip:check-results:ig": {
+   "f": "audio/ig/tip-check-results.mp3",
+   "h": "681b2fc5",
+   "s": 9.5
+  },
+  "tip:check-results:pcm": {
+   "f": "audio/pcm/tip-check-results.mp3",
+   "h": "7802c9ad",
+   "s": 12.3
+  },
+  "tip:check-results:yo": {
+   "f": "audio/yo/tip-check-results.mp3",
+   "h": "11867be4",
+   "s": 8.5
   },
   "tip:false-claims:en": {
    "f": "audio/en/tip-false-claims.mp3",
