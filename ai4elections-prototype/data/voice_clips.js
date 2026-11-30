@@ -36,6 +36,11 @@ var AIVD_VOICE_CLIPS = /*JSON*/{
    "f": "audio/pcm/msg-notcovered.mp3",
    "h": "719e7efc",
    "s": 16.3
+  },
+  "msg:notCovered:yo": {
+   "f": "audio/yo/msg-notcovered.mp3",
+   "h": "0d8b3ea2",
+   "s": 12.4
   }
  },
  "model": "YarnGPT2 (Apache-2.0)",
