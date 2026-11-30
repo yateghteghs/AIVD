@@ -67,7 +67,7 @@ WHERE = {
     "conflict-s47-3.resolution": "Conflict box: how AIVD settles the BVAS rule difference",
     "conflict-s47-3.tension": "Conflict box: where the Act and INEC's Regulations differ on BVAS failure",
 }
-AREA_LABEL = {"interface": "Screen text", "answer message": "Answer text", "refusal message": "Refusal", "conflict panel": "Conflict box"}
+AREA_LABEL = {"voter tip": "Voter tip", "interface": "Screen text", "answer message": "Answer text", "refusal message": "Refusal", "conflict panel": "Conflict box"}
 
 TOPICS = [
     ("registration", "How do I register to vote?"), ("registration", "How old must I be to vote?"),
@@ -138,7 +138,7 @@ def build(lang, data, out_dir):
          "the app replaces them (for example {label} becomes 'Electoral Act 2026, s. 47(3)'). Keep emoji such as 🎤 and the | separators."),
         ("", "Only the yellow columns need your input. Please don't change the grey ID column."),
         ("What we do NOT translate", "The quoted law stays in the official English. You are reviewing AIVD's own words around it."),
-        ("Time needed", "About 60-90 minutes."),
+        ("Time needed", "About 90-120 minutes."),
         ("", ""),
         ("Sign-off (required)", "Fill in the yellow boxes below when you have finished. By typing YES you confirm that you have reviewed "
          "these phrases and that, with your corrections, they are correct and natural %s. We list reviewers in our documentation "
@@ -172,7 +172,12 @@ def build(lang, data, out_dir):
         en = row["values"].get("en", "")
         draft = row["values"].get(code, "")
         rid = "%s|%s" % (row["area"], row["key"])
-        ws.append([rid, AREA_LABEL.get(row["area"], row["area"]), WHERE.get(row["key"], ""), en, draft, "", "", ""])
+        where = WHERE.get(row["key"], "")
+        if row["area"] == "voter tip":
+            k = row["key"]
+            where = ("Voter tips panel: " + ("heading/label" if k.startswith("label.") else "topic button" if k.startswith("cat.")
+                     else "tip title" if k.endswith(".title") else "tip text (keep every number and ₦ amount exactly)"))
+        ws.append([rid, AREA_LABEL.get(row["area"], row["area"]), where, en, draft, "", "", ""])
         r = ws.max_row
         for c in range(1, 9):
             ws.cell(row=r, column=c).alignment = WRAP

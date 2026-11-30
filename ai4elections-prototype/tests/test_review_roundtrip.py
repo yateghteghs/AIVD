@@ -25,6 +25,8 @@ try:
             row[6].value = "Ohun tí òfin sọ ({label}):"  # correction keeping placeholder
         elif key == "guidanceLead":
             row[6].value = "INEC sọ pé:"              # drops {…}? (checked below)
+        elif key == "register-once.title":
+            row[6].value = "Forúkọsílẹ̀ lẹ́ẹ̀kan péré"   # correction to a voter tip
         elif key == "voting_advice":
             row[5].value = "No"                        # no correction -> open
         elif row[4].value:
@@ -56,18 +58,19 @@ try:
     js = r"""
       const A=require('./engine'); const rules=require('./data/rules'); const L=require('./data/languages'); const rev=require('./data/translations_reviewed');
       const langs=JSON.parse(JSON.stringify(L.languages)); const ui={yo:Object.assign({},L.ui.yo)};
-      A.applyReviewed(rev,{languages:langs,ui,rules,pack:L.pack});
+      A.applyReviewed(rev,{languages:langs,ui,rules,pack:L.pack}); const T=require('./data/tips'); A.applyReviewed(rev,{tips:T});
       const {provisions,meta}=require('./data/provisions');
       const e=A.createEngine({provisions,rules,meta,guidance:require('./data/guidelines'),languagePack:L.pack});
       const r=e.ask('Báwo ni mo ṣe lè forúkọsílẹ̀ láti dìbò?',{lang:'yo'});
       console.log(JSON.stringify({ask:ui.yo.ask, status:langs.find(l=>l.code==='yo').status, lead:rules.messages.extractiveLead.yo,
-        lex:L.pack.lexicon['alalope'], type:r.type, text:(r.answer||r.message||'').slice(0,60)}));"""
+        lex:L.pack.lexicon['alalope'], tip:T.tips.find(x=>x.id==='register-once').title.yo, type:r.type, text:(r.answer||r.message||'').slice(0,60)}));"""
     res = json.loads(subprocess.run(["node", "-e", js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
     print(res)
     check("corrected interface text used by the app", res["ask"] == "Béèrè ìbéèrè")
     check("corrected answer message used by the engine", res["lead"] == "Ohun tí òfin sọ ({label}):")
     check("reviewer's election words added to the vocabulary", res["lex"] and "card" in res["lex"])
     check("reviewer question answered", res["type"] == "answer")
+    check("corrected voter tip used by the tips panel", res["tip"] == "Forúkọsílẹ̀ lẹ́ẹ̀kan péré")
     check("status still draft", res["status"] == "draft")
 
     # Fix the open item: now everything is confirmed and signed off -> reviewed

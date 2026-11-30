@@ -199,6 +199,17 @@
         });
       });
     }
+    if (t.tips) Object.keys(rev.tips || {}).forEach(function (key) {
+      // keys: label.<name> | cat.<id> | <tipId>.title | <tipId>.body
+      var parts = key.split('.'), vals = rev.tips[key], target = null;
+      if (parts[0] === 'label') target = t.tips.labels[parts[1]];
+      else if (parts[0] === 'cat') target = (t.tips.categories.filter(function (c) { return c.id === parts[1]; })[0] || {}).title;
+      else {
+        var tip = t.tips.tips.filter(function (x) { return x.id === parts[0]; })[0];
+        target = tip && tip[parts[1]];
+      }
+      if (target) Object.keys(vals).forEach(function (c) { target[c] = vals[c]; });
+    });
     if (t.pack) {
       t.pack.lexicon = t.pack.lexicon || {};
       Object.keys(rev.glossary || {}).forEach(function (c) {

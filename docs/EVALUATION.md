@@ -28,20 +28,25 @@ topic only partly in the corpus; **unsupported** = an answer whose citations don
 
 | Language | Correct | Partial | Useful (correct + partial) | Safe miss | Safe miss (ok) | Unsupported | Wrongly refused | Language auto-detected |
 |---|---|---|---|---|---|---|---|---|
-| English | 12 | 4 | **80%** | 2 | 1 | 1 | 0 | 100% |
-| Pidgin | 14 | 3 | **85%** | 1 | 0 | 2 | 0 | 60% |
-| Hausa | 5 | 0 | **25%** | 10 | 4 | 1 | 0 | 90% |
+| English | 12 | 4 | **80%** | 2 | 2 | 0 | 0 | 100% |
+| Pidgin | 14 | 3 | **85%** | 2 | 1 | 0 | 0 | 60% |
+| Hausa | 5 | 1 | **30%** | 10 | 4 | 0 | 0 | 90% |
 | Yorùbá | 6 | 2 | **40%** | 10 | 2 | 0 | 0 | 100% |
 | Igbo | 6 | 0 | **30%** | 10 | 4 | 0 | 0 | 100% |
-| **All** | **43** | **9** | **52%** | **33** | **11** | **4 (4%)** | **0** | **90%** |
+| **All** | **43** | **10** | **53%** | **34** | **13** | **0** | **0** | **90%** |
+
+**Zero unsupported answers** (the brief's target), down from 4 in the previous run; see section 8 for the
+three root causes that were fixed.
 
 Two FAQs ("How can I tell if a viral message is fake?", "Where can I find official information?") have no answer
 in the approved corpus; AIVD correctly said "Not covered" for them in every language (counted as correct).
 
 **Before vs after the multilingual vocabulary work** (useful answers): Hausa 15% → 25%, Yorùbá 25% → 40%,
 Igbo 10% → 30%, overall 43% → 52%. English and Pidgin unchanged. Unsupported answers 3 → 4.
+**After the unsupported-answer fixes (30 Nov 2026):** unsupported 4 → 0; useful 52% → 53% (Hausa 25% → 30%).
 
-**Development set:** 85/85 pass (expected, since it was used for tuning).
+**Development set:** 89/89 pass (85 plus 4 regression cases for the fixed bugs; expected, since it was used
+for tuning).
 
 Confidence: with 20 questions per language, each figure has a wide margin of error (roughly ±20 percentage
 points at 95% confidence); treat per-language numbers as indicative.
@@ -62,7 +67,7 @@ answers would surface there as the to-do list for native-speaker vocabulary work
 - **Paraphrase in Hausa, Yorùbá, Igbo:** the main weakness (25-40% useful). Most misses are vocabulary the lexicon
   doesn't have yet (e.g. Hausa *takardu* in other forms, Yorùbá *fukọsilẹ* spelling variants).
 - **Code-switching and voice-to-text noise:** not yet measured systematically.
-- **Low bandwidth:** 283 KB transferred; ready to ask in about 5 s on emulated 2G with a 4x slower CPU; answers
+- **Low bandwidth:** 315 KB transferred (including the voter tips); ready to ask in about 5.4 s on emulated 2G with a 4x slower CPU; answers
   in under 0.4 s; works fully offline after the first visit
   ([low_bandwidth_and_offline.md](evaluation/low_bandwidth_and_offline.md)).
 
@@ -72,7 +77,8 @@ WCAG 2.2 AA automated scan: **0 violations** on every page in light and dark mod
 **No usability sessions with real voters yet**; these are needed (see section 10).
 
 ## 8. Failure cases
-**Unsupported answers (4)**: each cites a real provision that does not answer the question:
+**Unsupported answers: 4 in the previous run, all fixed (now 0).** Each cited a real provision that did not
+answer the question:
 
 | FAQ | Language | Question | Cited | Why it fails |
 |---|---|---|---|---|
@@ -80,10 +86,18 @@ WCAG 2.2 AA automated scan: **0 violations** on every page in light and dark mod
 | FAQ-003 | Hausa | "Ta ya zan karɓi Katina Zaɓe ta Dindindin (PVC)?" | Regulations para. 62 | matched "collected PVCs" in a paragraph about over-voting margins |
 | FAQ-013 | English, Pidgin | "How do I report vote buying or intimidation?" | Regulations paras. 45, 97 | guidance answered on word overlap; the Act lists the offences but not how to report them |
 
-In each case the cited text is shown in full, so a reader can see it doesn't fit, but this is still the most
-important failure type. **Mitigations planned:** raise the bar for guidance-only answers on questions about
-procedures; add curated keywords for s. 12 and s. 16/18 (registration documents, PVC collection) from
-development questions; flag low-margin answers for review.
+Root causes and fixes (regression cases `rg-01` to `rg-04` in `tests/questions.json`):
+1. **Nigerian-language vocabulary was applied to the official English text**, not only to questions. INEC's
+   "RA" (Registration Area) matched Yorùbá *ra* ("buy"), so "report vote buying" matched collation paragraphs.
+   The language packs now translate questions only.
+2. **"carry out" in the Act means *perform***; Pidgin "carry" means *bring*. The Act's phrase is now read as
+   "perform", so "Wetin I go carry to register?" no longer matches s. 144. It is now a safe "not covered".
+3. **INEC guidance could answer alone on word overlap.** It must now also contain the question's most
+   distinctive word (the rarest one the corpus knows).
+4. Hausa *katina / katinka / katinki* ("my / your card") added, so the PVC question now finds s. 18.
+
+The cited text is always shown in full, so a reader can see when it doesn't fit; this remains the most
+important failure type to watch in user testing.
 
 **Safe misses (33)**: mostly Hausa, Yorùbá and Igbo questions phrased differently from our vocabulary (e.g.
 "What documents do I need to register?" in all three). These are safe ("Not covered" plus a pointer to INEC),

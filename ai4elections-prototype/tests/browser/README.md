@@ -10,6 +10,8 @@ node ai4elections-prototype/tests/browser/offline_and_bandwidth.js "$PWD/dist" /
 | Script | Checks |
 |---|---|
 | `offline_and_bandwidth.js` | service worker caches the app; answers offline; load times on emulated 2G / slow 3G / fast 3G with 4x CPU slowdown |
+| `voter_tips.js` | voter tips: side panel on desktop, under the answers on phones, contextual tip per answer, topics, languages |
+| `language_switch.js` | choosing a language re-answers what is on screen; quoted law stays in English |
 | `languages_ui.js` | language menu, translated interface, draft/pending notices, Tiv fallback |
 | `listen_controls.js` | read-aloud voice ranking, Slow/Normal/Fast, voice menu, resume on change (simulated speech engine) |
 | `voice_input.js` | 🎤 Speak end to end with a fake microphone; needs the speech service running locally with `ASR_FAKE=1` on port 7861 and `asrUrl` set in `dist/config.js` |

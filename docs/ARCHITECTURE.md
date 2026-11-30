@@ -80,7 +80,7 @@ Dependencies: no runtime JS dependencies in the voter app; Python service pins v
 - **Database:** Supabase (free tier); run `supabase/schema.sql` then `002`-`004`.
 - **Speech service:** Hugging Face Space (free CPU tier); see the README "Voice input" steps.
 - **Local:** `cd ai4elections-prototype && python3 -m http.server 8080` (no build needed); tests via `npm test`.
-- **Resources:** voter app 283 KB compressed; answers in under 0.4 s on a slow phone; works offline after first visit.
+- **Resources:** voter app 315 KB compressed; answers in under 0.4 s on a slow phone; works offline after first visit.
 - **Monitoring:** the Review Desk (usage, unanswered questions, flags); build stamp shown in the Review Desk footer.
 
 ## 8. Scalability and sustainability

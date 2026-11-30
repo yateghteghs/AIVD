@@ -13,7 +13,7 @@ const BUILD = '__BUILD__';
 const CACHE = 'aivd-' + BUILD;
 const SHELL = [
   './', 'index.html', 'engine.js', 'config.js', 'manifest.webmanifest',
-  'data/provisions.js', 'data/rules.js', 'data/guidelines.js', 'data/languages.js', 'data/translations_reviewed.js',
+  'data/provisions.js', 'data/rules.js', 'data/guidelines.js', 'data/languages.js', 'data/translations_reviewed.js', 'data/tips.js',
   'privacy.html', 'terms.html', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 

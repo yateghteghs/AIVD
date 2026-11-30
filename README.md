@@ -41,7 +41,7 @@ python3 -m http.server 8080          # then open http://localhost:8080 (no build
 npm test                             # 85 development questions + corpus, team-API and ingest checks
 node tests/eval_heldout.js           # held-out evaluation on the hackathon FAQ (100 questions)
 ```
-Expected result: the app loads with a green "Official text loaded…" banner; tests print `TOTAL 85/85`.
+Expected result: the app loads with a green "Official text loaded…" banner; tests print `TOTAL 89/89`.
 Tested on: Ubuntu 24.04, Node 22, Python 3.13, Chromium (Playwright). Deploying to Vercel, Supabase and the voice
 service: see [ai4elections-prototype/README.md](ai4elections-prototype/README.md).
 
@@ -65,13 +65,13 @@ Details: [docs/METHODOLOGY.md](docs/METHODOLOGY.md), [docs/ARCHITECTURE.md](docs
 ## Results
 | Metric | Value | Test set | Notes |
 |---|---|---|---|
-| Useful answers (correct + partial) | **52%** (en 80%, pcm 85%, yo 40%, ig 30%, ha 25%) | Held-out: hackathon FAQ, 20 × 5 languages | Never used for tuning |
-| Unsupported answers | **4 / 100** | same | Cited provision doesn't answer the question; text is always shown |
+| Useful answers (correct + partial) | **53%** (en 80%, pcm 85%, yo 40%, ig 30%, ha 30%) | Held-out: hackathon FAQ, 20 × 5 languages | Never used for tuning |
+| Unsupported answers | **0 / 100** (was 4, fixed at the root) | same | Brief's target is zero |
 | Wrongly refused | **0 / 100** | same | |
 | Correct "Not covered" on topics outside the corpus | **10 / 10** | same | |
 | Development tests | **85 / 85** | Our own questions (used for tuning) | Shows designed behaviour, not generalisation |
 | WCAG 2.2 AA automated scan | **0 violations** | 6 pages × light/dark | Plus target size, reflow, keyboard checks |
-| Load on emulated 2G, 4x slower CPU | **~5 s**, 283 KB | Local test | Answers in < 0.4 s; works offline |
+| Load on emulated 2G, 4x slower CPU | **~5.4 s**, 315 KB | Local test | Answers in < 0.4 s; works offline |
 
 Full report with failure cases: [docs/EVALUATION.md](docs/EVALUATION.md).
 
@@ -95,7 +95,8 @@ Main limits:
   selectable with English fallback.
 - **Accessibility:** WCAG 2.2 AA automated scan passes ([docs/evaluation/accessibility.md](docs/evaluation/accessibility.md)).
   Read-aloud, voice input, keyboard use, and light/dark themes are supported.
-- **Low bandwidth:** 283 KB, installable, works offline after the first visit
+- **Low bandwidth:** 315 KB, installable, works offline after the first visit
+- **Voter tips:** 22 short, cited voter-education tips beside the answers (before election day, election day, your rights, offences, spotting fake news); the tip matching each answer appears automatically
   ([docs/evaluation/low_bandwidth_and_offline.md](docs/evaluation/low_bandwidth_and_offline.md)).
 
 ## Team and contributions

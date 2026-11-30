@@ -304,7 +304,7 @@ The script downloads the PDFs listed in `scripts/guidelines_manifest.json` (from
 
 ## Evaluation set
 
-`tests/questions.json` has 85 questions (development set; see also the held-out evaluation in `docs/EVALUATION.md`):
+`tests/questions.json` has 89 questions (development set; see also the held-out evaluation in `docs/EVALUATION.md`):
 
 | Group | Cases | What it checks |
 |---|---|---|
@@ -331,7 +331,7 @@ node tests/run.js --only pcm
 node tests/run.js --json eval-results.json
 ```
 
-The current result is **85/85 on the official Act plus INEC guidance**. For an unbiased measure, see the held-out evaluation on the hackathon FAQ (`node tests/eval_heldout.js`, results in `../docs/EVALUATION.md`). The test set and the matching rules were tuned together, so this shows the pipeline behaves as designed rather than measuring accuracy on new questions. Keep adding held-out questions from user testing and the review queue.
+The current result is **89/89 on the official Act plus INEC guidance**. For an unbiased measure, see the held-out evaluation on the hackathon FAQ (`node tests/eval_heldout.js`, results in `../docs/EVALUATION.md`). The test set and the matching rules were tuned together, so this shows the pipeline behaves as designed rather than measuring accuracy on new questions. Keep adding held-out questions from user testing and the review queue.
 
 ## Review queue
 

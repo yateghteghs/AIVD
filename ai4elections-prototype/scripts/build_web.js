@@ -10,7 +10,7 @@ const path = require('path');
 
 const app = path.join(__dirname, '..');
 const out = path.join(app, '..', 'dist');
-const files = ['index.html', 'admin.html', 'privacy.html', 'terms.html', 'engine.js', 'data/provisions.js', 'data/rules.js', 'data/guidelines.js', 'data/languages.js', 'data/translations_reviewed.js',
+const files = ['index.html', 'admin.html', 'privacy.html', 'terms.html', 'engine.js', 'data/provisions.js', 'data/rules.js', 'data/guidelines.js', 'data/languages.js', 'data/translations_reviewed.js', 'data/tips.js',
   'manifest.webmanifest', 'sw.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 fs.rmSync(out, { recursive: true, force: true });

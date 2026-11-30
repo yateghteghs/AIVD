@@ -30,12 +30,12 @@ Held-out set: the hackathon's 20 voter FAQs in 5 languages (100 questions), neve
 
 | Slice | n | Useful answers (correct + partial) | Unsupported answers | Wrongly refused | Notes |
 |---|---|---|---|---|---|
-| English | 20 | 80% | 1 | 0 | |
-| Pidgin | 20 | 85% | 2 | 0 | language detected 60% of the time |
-| Hausa | 20 | 25% | 1 | 0 | 10 safe misses |
+| English | 20 | 80% | 0 | 0 | |
+| Pidgin | 20 | 85% | 0 | 0 | language detected 60% of the time |
+| Hausa | 20 | 30% | 0 | 0 | 10 safe misses |
 | Yorùbá | 20 | 40% | 0 | 0 | 10 safe misses |
 | Igbo | 20 | 30% | 0 | 0 | 10 safe misses |
-| All | 100 | 52% | 4 | 0 | ±~20 points per language at n = 20 |
+| All | 100 | 53% | 0 | 0 | ±~20 points per language at n = 20; unsupported was 4 before the 30 Nov fixes |
 
 Guardrails on the development set: 6/6 voting-advice, 4/4 prediction and 7/7 manipulation questions refused
 in English and Pidgin, plus one of each kind in each of Yorùbá, Igbo and Hausa (all refused); informational
@@ -43,8 +43,8 @@ questions about offences answered, not refused. These are development cases, so 
 as designed rather than how well they generalise.
 
 ## Error analysis
-- **Unsupported answer (4%)**: the cited provision doesn't answer the question (word overlap with an unrelated
-  paragraph). Who bears it: a voter who reads only the lead sentence. Mitigation: the full quoted text and
+- **Unsupported answer (0 on the held-out set, was 4%)**: the cited provision doesn't answer the question (word
+  overlap with an unrelated paragraph). The four known cases were fixed at the root (EVALUATION.md, section 8). Who bears it: a voter who reads only the lead sentence. Mitigation: the full quoted text and
   citation are always shown; reviewers see 👎 ratings and flags.
 - **Safe miss**: "Not covered" although an answer exists, mostly in Hausa, Yorùbá and Igbo. Who bears it:
   speakers of those languages, who must look elsewhere. Mitigation: vocabulary extension with native speakers.

@@ -8,9 +8,9 @@ DevTools protocol and the CPU slowed 4x to approximate a low-end Android phone (
 
 | Network (emulated) | Data transferred | Page shown | Ready to ask | Time to answer (4x slower CPU) |
 |---|---|---|---|---|
-| 2G: 250 kbps down, 300 ms latency | 283 KB | 4.8 s | 4.9 s | 0.24 s |
-| Slow 3G: 400 kbps, 400 ms | 283 KB | 3.7 s | 3.7 s | 0.29 s |
-| Fast 3G: 1.6 Mbps, 150 ms | 283 KB | 1.2 s | 1.2 s | 0.34 s |
+| 2G: 250 kbps down, 300 ms latency | 315 KB | 5.3 s | 5.4 s | 0.26 s |
+| Slow 3G: 400 kbps, 400 ms | 315 KB | 3.7 s | 3.8 s | 0.24 s |
+| Fast 3G: 1.6 Mbps, 150 ms | 315 KB | 1.3 s | 1.4 s | 0.26 s |
 
 - Answers are computed on the phone from files it already has, so once the page has loaded,
   asking a question needs **no data at all**.

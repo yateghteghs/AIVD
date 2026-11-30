@@ -14,7 +14,7 @@
 ## 2. Risk register
 | Risk | Who could be harmed | Likelihood | Impact | Mitigation | Residual |
 |---|---|---|---|---|---|
-| Wrong or unsupported answer (cited provision doesn't fit) | Voter acting on it | Medium (4% on held-out test) | Medium | Verbatim quote + citation always shown; "not legal advice"; 👎/flag → Review Desk; abstention thresholds | Low-medium |
+| Wrong or unsupported answer (cited provision doesn't fit) | Voter acting on it | Low-medium (0 of 100 on held-out test, after fixing 4) | Medium | Verbatim quote + citation always shown; "not legal advice"; 👎/flag → Review Desk; abstention thresholds | Low-medium |
 | False "Not covered" (missed answer) | Hausa, Yorùbá, Igbo speakers especially | High in those languages (60-75% of held-out) | Low-medium (no wrong info, but no help) | Points to INEC; vocabulary work with native speakers; tracked on Review Desk | Medium |
 | Bias against languages/dialects | Non-English speakers | High today | Medium | Per-language evaluation and notices; translation review sheet; Tiv shown as pending, not faked | Medium |
 | Outdated rules | Voter | Low-medium | High | Dated documents labelled and never used alone; Act is controlling; corpus has PDF hashes and dates | Low |

@@ -142,6 +142,33 @@
   .flagitem:last-child { border-bottom: 0; }
   .muted { color: var(--muted); }
   footer.site { color: var(--muted); font-size: 12px; padding: 16px 0 28px; border-top: 1px solid var(--border); }
+
+  /* Voter tips: side panel on wide screens, a section under the answers on phones */
+  .tips { margin: 24px 0; }
+  .tips h2 { font-size: 17px; margin: 0 0 2px; }
+  .tips-intro { font-size: 13px; margin: 0 0 12px; }
+  .tipcats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .tipcats button { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; min-height: 32px; }
+  .tipcats button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .tiplist { display: grid; gap: 10px; }
+  .tip { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
+  .tip h3 { font-size: 15px; margin: 0 0 4px; }
+  .tip p { margin: 0 0 6px; font-size: 14px; }
+  .tip .tip-src { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+  .tip .tip-ask { font-size: 13px; padding: 5px 11px; min-height: 32px; }
+  .tipnow { border: 1px solid var(--brand); background: var(--brand-soft); border-radius: var(--radius); padding: 12px 14px; margin: 0 0 14px; }
+  .tipnow .tipnow-h { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--brand); margin: 0 0 6px; }
+  .tipnow .tip { border: 0; box-shadow: none; padding: 0; background: transparent; }
+  .card-tip { margin: 10px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); font-size: 14px; }
+  .card-tip p { margin: 0; }
+  .card-tip .tip-src { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1240px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+    .layout > footer.site { grid-column: 1 / -1; }
+    .tips { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; margin: 16px 0 0; padding: 2px 4px 8px 2px; }
+    .card-tip { display: none; }   /* the side panel shows it instead */
+  }
   footer.site p { margin: 0 0 8px; }
   .footlinks { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
   .footlinks a, .privacy a { color: var(--brand); }
@@ -165,7 +192,8 @@
   </div>
 </header>
 
-<main class="wrap">
+<div class="layout wrap">
+<main>
   <div id="corpusBanner" class="banner warn" role="note"></div>
 
   <p id="langNotice" class="banner warn" hidden></p>
@@ -187,6 +215,14 @@
   </form>
 
   <section id="feed" aria-live="polite" aria-label="Answers"></section>
+</main>
+<aside class="tips" id="tipsPanel" aria-labelledby="tipsTitle" hidden>
+  <h2 id="tipsTitle">Voter tips</h2>
+  <p class="tips-intro muted" id="tipsIntro"></p>
+  <section class="tipnow" id="tipNow" aria-live="polite" hidden></section>
+  <div class="tipcats" id="tipCats" role="group" aria-label="Tip topics"></div>
+  <div class="tiplist" id="tipList"></div>
+</aside>
   <footer class="site" id="siteFooterWrap">
     <p id="siteFooter"></p>
     <nav class="footlinks" aria-label="Site">
@@ -195,7 +231,7 @@
       <a href="admin.html" data-i18n="reviewerLink">Reviewer sign-in</a>
     </nav>
   </footer>
-</main>
+</div>
 
 <dialog id="queueDlg" aria-labelledby="queueTitle">
   <header><h2 id="queueTitle" data-i18n="queueTitle">Flagged for review</h2><button class="btn" type="button" id="queueClose" data-i18n="close">Close</button></header>
@@ -211,6 +247,7 @@
 <script src="data/rules.js"></script>
 <script src="data/guidelines.js"></script>
 <script src="data/languages.js"></script>
+<script src="data/tips.js"></script>
 <script src="data/translations_reviewed.js"></script>
 <script src="engine.js"></script>
 <script>
@@ -361,6 +398,7 @@
     store(LANG_KEY, l);
     applyUiLang();
     if (typeof renderExamples === 'function') renderExamples();
+    if (typeof renderTips === 'function') renderTips();
     if (changed) relanguageAnswers();
   }
 
@@ -393,6 +431,104 @@
   }
   renderExamples();
 
+  // ---------- voter tips (side panel) ----------
+  // Short voter education from data/tips.js. Each tip restates one cited provision; the
+  // tip matching the latest answer's sources is shown on top ("For your question").
+  var TIPS = typeof AIVD_TIPS !== 'undefined' ? AIVD_TIPS : null;
+  if (TIPS) AIVD.applyReviewed(REVIEWED, { tips: TIPS });
+  var tipCat = 'before', tipNowId = null;
+  function tipText(obj) { var L = uiLang(); return obj[L] || obj.en; }
+  function tl(k) { return tipText(TIPS.labels[k]); }
+  function sourceLabel(id) {
+    var m = /^s(\d+)(?:-(\w+))?$/.exec(id);
+    if (m) return AIVD_META.actName + ', s. ' + m[1] + (m[2] ? '(' + m[2] + ')' : '');
+    var g = /^([a-z]+\d*)-(\d+)(?:-(\w+))?$/.exec(id);
+    var doc = g && GUIDE && GUIDE.documents.filter(function (d) { return d.id === g[1]; })[0];
+    if (doc) return doc.short + ', para. ' + g[2] + (g[3] ? '(' + g[3] + ')' : '');
+    return id;
+  }
+  function tipSources(tip) {
+    if (tip.general || !tip.sources.length) return tl('tipGeneral');
+    var seen = {}, out = [];
+    tip.sources.forEach(function (id) { var l = sourceLabel(id); if (!seen[l] && out.length < 2) { seen[l] = 1; out.push(l); } });
+    return out.join('; ');
+  }
+  function tipDraft() {
+    var L = uiLang(), info = LANG_BY[L];
+    return L !== 'en' && info && info.status !== 'reviewed' && TIPS.tips[0].title[L];
+  }
+  // A tip matches an answer when one of its sources is among the answer's citations
+  // (same provision, or the same section of the Act).
+  function tipFor(r) {
+    if (!TIPS || !r || r.type !== 'answer') return null;
+    var cited = r.citations.map(function (c) { return c.id; }).concat((r.guidance || []).map(function (g) { return g.id; }));
+    var sec = function (id) { return id.split('-')[0]; };
+    var exact = function (src, c) { return src === c || c.indexOf(src + '-') === 0 || src.indexOf(c + '-') === 0; };
+    var sameSection = function (src, c) { return /^s\d/.test(src) && sec(src) === sec(c); };
+    // First the exact provision (s. 47(3) → the BVAS tip), then the same section of the Act.
+    var tests = [exact, sameSection];
+    for (var k = 0; k < tests.length; k++) {
+      for (var i = 0; i < cited.length; i++) {
+        for (var j = 0; j < TIPS.tips.length; j++) {
+          if (TIPS.tips[j].sources.some(function (src) { return tests[k](src, cited[i]); })) return TIPS.tips[j];
+        }
+      }
+    }
+    return null;
+  }
+  function tipCard(tip, headingLevel) {
+    var h = 'h' + (headingLevel || 3);
+    var el = document.createElement('article');
+    el.className = 'tip';
+    el.setAttribute('data-tip', tip.id);
+    var L = uiLang();
+    el.innerHTML = '<' + h + '>' + esc(tipText(tip.title)) + '</' + h + '>' +
+      '<p' + (L !== 'en' && tip.body[L] ? ' lang="' + L + '"' : '') + '>' + esc(tipText(tip.body)) + '</p>' +
+      '<p class="tip-src">' + esc(tipSources(tip)) + (tipDraft() ? ' · ' + esc(t('draftTag')) : '') + '</p>' +
+      (tip.ask ? '<button type="button" class="btn tip-ask">' + esc(tl('tipAsk')) + ' →</button>' : '');
+    var b = el.querySelector('.tip-ask');
+    if (b) b.addEventListener('click', function () { $('q').value = tip.ask; ask(tip.ask); });
+    return el;
+  }
+  function renderTips() {
+    if (!TIPS) return;
+    $('tipsPanel').hidden = false;
+    $('tipsTitle').textContent = tl('tipsTitle');
+    $('tipsIntro').textContent = tl('tipsIntro');
+    var cats = $('tipCats');
+    cats.setAttribute('aria-label', tl('tipCats'));
+    cats.innerHTML = '';
+    TIPS.categories.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = tipText(c.title);
+      b.setAttribute('aria-pressed', String(c.id === tipCat));
+      b.addEventListener('click', function () { tipCat = c.id; renderTips(); });
+      cats.appendChild(b);
+    });
+    var list = $('tipList');
+    list.innerHTML = '';
+    TIPS.tips.filter(function (x) { return x.cat === tipCat; }).forEach(function (x) { list.appendChild(tipCard(x, 3)); });
+    renderTipNow();
+  }
+  function renderTipNow() {
+    var box = $('tipNow');
+    var tip = tipNowId && TIPS.tips.filter(function (x) { return x.id === tipNowId; })[0];
+    box.hidden = !tip;
+    box.innerHTML = '';
+    if (!tip) return;
+    var h = document.createElement('p'); h.className = 'tipnow-h'; h.textContent = '💡 ' + tl('tipNow');
+    box.appendChild(h);
+    box.appendChild(tipCard(tip, 3));
+  }
+  function showTipFor(r) {
+    if (!TIPS) return;
+    var tip = tipFor(r);
+    tipNowId = tip ? tip.id : null;
+    renderTipNow();
+    if (tip) $('tipsPanel').scrollTop = 0;   // bring "For your question" into view
+  }
+  renderTips();
+
   // ---------- asking ----------
   $('askForm').addEventListener('submit', function (e) { e.preventDefault(); ask($('q').value); });
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask($('q').value); } });
@@ -405,6 +541,7 @@
     logQuestion(r);
     results.push(r);
     $('feed').appendChild(renderResult(r));
+    showTipFor(r);
     $('q').value = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -422,6 +559,9 @@
     html += '</div>';
     html += '<p class="answer-text">' + esc(r.text) + '</p>';
     if (r.caveat) html += '<p class="caveat">' + esc(r.caveat) + '</p>';
+    var ctip = typeof tipFor === 'function' ? tipFor(r) : null;   // phones: the tip sits in the card
+    if (ctip) html += '<div class="card-tip" role="note"><p><b>💡 ' + esc(tipText(ctip.title)) + '.</b> ' + esc(tipText(ctip.body)) +
+      '<span class="tip-src">' + esc(tipSources(ctip)) + '</span></p></div>';
     if (TTS) html += '<div class="listen"><button type="button" class="btn listen-btn" aria-pressed="false">🔊 ' + esc(t('listen', L)) + '</button>' +
       '<span class="seg speed" role="group" aria-label="' + esc(t('speed', L)) + '">' +
       ['slow', 'normal', 'fast'].map(function (k) { return '<button type="button" data-rate="' + k + '" aria-pressed="' + (speechRate === k) + '">' + esc(t(k, L)) + '</button>'; }).join('') + '</span>' +

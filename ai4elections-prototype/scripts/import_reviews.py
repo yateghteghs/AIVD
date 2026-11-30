@@ -32,7 +32,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "data", "translations_reviewed.js")
 PLACEHOLDER = re.compile(r"\{[a-z]+\}")
 NAME_TO_CODE = {"english": "en", "pidgin": "pcm", "nigerian pidgin": "pcm", "yoruba": "yo", "igbo": "ig", "hausa": "ha", "tiv": "tiv"}
-EMPTY = {"languages": {}, "ui": {}, "messages": {}, "guardrails": {}, "conflicts": {}, "glossary": {}, "questions": {}}
+EMPTY = {"languages": {}, "ui": {}, "messages": {}, "guardrails": {}, "conflicts": {}, "tips": {}, "glossary": {}, "questions": {}}
 
 
 def fold(s):
@@ -91,7 +91,7 @@ def import_workbook(path, data, report):
     wb = load_workbook(path, data_only=True)
     code = language_of(wb, path)
     r = report.setdefault(code, {"file": os.path.basename(path), "confirmed": 0, "corrected": 0, "open": [], "rejected": [], "words": 0, "questions": 0})
-    ui, messages, guardrails, conflicts = {}, {}, {}, {}
+    ui, messages, guardrails, conflicts, tips = {}, {}, {}, {}, {}
     total = 0
 
     for row in wb["Phrases"].iter_rows(min_row=2, values_only=True):
@@ -123,6 +123,8 @@ def import_workbook(path, data, report):
             messages[key] = value
         elif area == "refusal message":
             guardrails[key] = value
+        elif area == "voter tip":
+            tips[key] = value
         elif area == "conflict panel":
             cid, part = key.rsplit(".", 1)
             conflicts.setdefault(cid, {})[part] = value
@@ -155,7 +157,7 @@ def import_workbook(path, data, report):
     r["signoff"] = "complete" if complete else "missing (name and YES needed on the Read me tab)"
 
     # Replace this language's earlier import.
-    for section in ("messages", "guardrails"):
+    for section in ("messages", "guardrails", "tips"):
         for k in list(data[section]):
             data[section][k].pop(code, None)
             if not data[section][k]:
@@ -169,6 +171,8 @@ def import_workbook(path, data, report):
         data["messages"].setdefault(k, {})[code] = v
     for k, v in guardrails.items():
         data["guardrails"].setdefault(k, {})[code] = v
+    for k, v in tips.items():
+        data["tips"].setdefault(k, {})[code] = v
     for cid, parts in conflicts.items():
         data["conflicts"].setdefault(cid, {})[code] = parts
     data["glossary"][code] = glossary

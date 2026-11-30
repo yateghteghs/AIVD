@@ -52,6 +52,16 @@ rules.conflicts.forEach((c) => {
   rows.push(['conflict panel', c.id + '.tension'].concat(codes.map((x) => flat(x === 'en' ? c.tension : c['tension_' + x]))));
 });
 
+// Voter tips (data/tips.js), shown in the side panel
+let TIPS = null;
+try { TIPS = require(path.join(root, 'data', 'tips.js')); } catch (e) { /* optional */ }
+if (TIPS) {
+  require(path.join(root, 'engine.js')).applyReviewed(reviewed, { tips: TIPS });
+  Object.keys(TIPS.labels).forEach((k) => rows.push(['voter tip', 'label.' + k].concat(codes.map((c) => flat(TIPS.labels[k][c])))));
+  TIPS.categories.forEach((cat) => rows.push(['voter tip', 'cat.' + cat.id].concat(codes.map((c) => flat(cat.title[c])))));
+  TIPS.tips.forEach((tip) => ['title', 'body'].forEach((f) => rows.push(['voter tip', tip.id + '.' + f].concat(codes.map((c) => flat(tip[f][c]))))));
+}
+
 // --json <file>: the same rows as structured data (used by scripts/review_workbooks.py)
 const jsonAt = process.argv.indexOf('--json');
 if (jsonAt > 0) {

@@ -13,11 +13,11 @@ One workbook per language. Send each reviewer **only their language's file**.
 Each workbook has four tabs:
 
 1. **Read me**: what to do, and the sign-off (name, date, type YES, "credit me as").
-2. **Phrases**: 85 phrases, each with where it appears, the English, the current draft, **OK?** (Yes / No / Unsure) and **Your correction**.
+2. **Phrases**: 140 phrases (interface, answers, refusals and the 22 voter tips), each with where it appears, the English, the current draft, **OK?** (Yes / No / Unsure) and **Your correction**.
 3. **How voters ask**: 20 topics; the reviewer writes two natural ways people would ask each one.
 4. **Election words**: 37 election terms; the reviewer writes the words people actually use.
 
-It takes about 60–90 minutes. Only the yellow cells need input.
+It takes about 90–120 minutes. Only the yellow cells need input.
 
 ## When a workbook comes back
 
