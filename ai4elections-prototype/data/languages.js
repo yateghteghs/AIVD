@@ -154,7 +154,7 @@ var AIVD_LANGUAGE_PACK = {
     deruba: ['intimidate'], oluwoye: ['observer'], iwe: ['document'], oruko: ['register', 'name'], gba: ['collect', 'collection'],
     // Hausa
     zabe: ['election', 'vote'], zaben: ['election', 'vote'], zaba: ['vote'], kuri: ['vote', 'ballot'], kuria: ['vote', 'ballot'],
-    katin: ['card'], kati: ['card'], rajista: ['register', 'registration'], shekara: ['age', 'years'], shekaru: ['age', 'years'],
+    katin: ['card'], kati: ['card'], katina: ['card'], katinka: ['card'], katinki: ['card'], rajista: ['register', 'registration'], shekara: ['age', 'years'], shekaru: ['age', 'years'],
     kudi: ['money', 'inducement'], saye: ['buy', 'inducement'], sayen: ['buy', 'inducement'], saya: ['buy', 'inducement'],
     sayar: ['sell', 'inducement'], naura: ['device', 'bvas'], naurar: ['device', 'bvas'], urar: ['device', 'bvas'], sakamako: ['result'], rumfa: ['polling', 'unit'], rumfar: ['polling', 'unit'],
     laifi: ['offence'], hukunci: ['penalty', 'liable', 'conviction'], makaho: ['visually', 'impaired', 'disability'],

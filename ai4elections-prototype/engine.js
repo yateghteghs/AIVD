@@ -89,6 +89,8 @@
       .replace(/[“”]/g, '"')
       .replace(/[^a-z0-9'()\s-]/g, ' ')
       .replace(/\s+/g, ' ')
+      // "carry out" in the Act means perform; on its own (Pidgin "wetin I go carry") it means bring.
+      .replace(/\bcarr(?:y|ies|ied|ying) out\b/g, 'perform')
       .trim();
   }
 
@@ -115,11 +117,15 @@
       .filter(function (w) { return w && !STOPWORDS.has(w); });
   }
 
+  var QUERY_ONLY = Object.create(null);   // filled by registerLanguagePack
+
   function expand(tokens, isQuery) {
     var out = [];
     tokens.forEach(function (t) {
       out.push(t);
-      (LEXICON[t] || []).forEach(function (x) { out.push(x); });
+      // Words from the Nigerian-language packs translate questions only: applied to the official
+      // English text they misfire (INEC's "RA", Registration Area, is Yoruba "ra", to buy).
+      if (isQuery || !QUERY_ONLY[t]) (LEXICON[t] || []).forEach(function (x) { out.push(x); });
       // A bare small number in a voter question is almost always an age ("I am 17").
       if (isQuery && /^\d{1,2}$/.test(t)) out.push('age', 'years', 'attained');
     });
@@ -159,7 +165,7 @@
     if (!pack) return;
     Object.keys(pack.markers || {}).forEach(function (l) { LANG_MARKERS[l] = pack.markers[l]; });
     (pack.stopwords || []).forEach(function (w) { if (w && !LEXICON[w]) STOPWORDS.add(w); });
-    Object.keys(pack.lexicon || {}).forEach(function (w) { if (!LEXICON[w]) LEXICON[w] = pack.lexicon[w]; });
+    Object.keys(pack.lexicon || {}).forEach(function (w) { if (!LEXICON[w]) { LEXICON[w] = pack.lexicon[w]; QUERY_ONLY[w] = true; } });
   }
 
 
@@ -224,6 +230,8 @@
     return { docs: docs, df: df, N: docs.length, avgLen: avgLen };
   }
 
+  function hasKeyTerm(res, hit) { return res.key < 0 || !!hit.has[res.key]; }
+
   function search(index, query, k, vocabulary) {
     var qTerms = Array.from(new Set(expand(tokenize(query), true)));
     // Each meaningful word of the question, with the stems it may match: its own stem
@@ -261,10 +269,19 @@
         var variants = b.variants;
         if (variants.some(function (v) { return d.tf[v]; })) matchedBase++;
       });
-      return { p: d.p, score: score, coverage: denom ? matchedBase / denom : 0, matched: matchedBase };
+      return { p: d.p, score: score, coverage: denom ? matchedBase / denom : 0, matched: matchedBase,
+        has: base.map(function (b) { return b.variants.some(function (v) { return d.tf[v]; }); }) };
+    });
+    // The most distinctive word of the question: the known word whose variants are rarest in this index.
+    var key = -1, keyDf = Infinity;
+    base.forEach(function (b, i) {
+      var dfs = b.variants.map(function (v) { return index.df[v] || 0; }).filter(Boolean);
+      if (!dfs.length) return;
+      var df = Math.max.apply(null, dfs);
+      if (df < keyDf) { keyDf = df; key = i; }
     });
     scored.sort(function (a, b2) { return b2.score - a.score; });
-    return { hits: scored.slice(0, k || 3), queryTerms: baseTerms };
+    return { hits: scored.slice(0, k || 3), queryTerms: baseTerms, key: key };
   }
 
   // ---------------------------------------------------------------------------
@@ -437,7 +454,9 @@
       } else if (!top || top.score < T.minScore || top.coverage < T.minCoverage) {
         // The Act doesn't settle it. Current INEC guidance may; dated guidance never does on its own.
         // Guidance alone may answer only when it matches at least 3 meaningful words of the question.
-        var gAlone = gCurrent.filter(function (h) { return h.matched >= T.guidanceMinTerms; });
+        // ...and must contain the question's most distinctive word (the rarest one the corpus knows),
+        // so "report vote buying" is not answered by a paragraph about officers' reports.
+        var gAlone = gCurrent.filter(function (h) { return h.matched >= T.guidanceMinTerms && hasKeyTerm(gr, h); });
         if (gAlone.length) {
           var gc = gAlone.slice(0, 2).map(citeGuidance);
           return Object.assign(base, {
@@ -518,6 +537,6 @@
     registerLanguagePack: registerLanguagePack,
     applyReviewed: applyReviewed,
     makeFlagRecord: makeFlagRecord,
-    _internals: { tokenize: tokenize, expand: expand, normalize: normalize, stem: stem }
+    _internals: { tokenize: tokenize, expand: expand, normalize: normalize, stem: stem, search: search, LEXICON: LEXICON }
   };
 });
