@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AIVD Terms of Use</title>
 <meta name="description" content="The terms for using AI Voter Desk.">
+<script>/* Apply the saved Display choice before the page paints (no flash of the wrong theme). */
+try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aivdTheme === 'light' || aivdTheme === 'dark') document.documentElement.setAttribute('data-theme', aivdTheme); } catch (e) {}</script>
 <style>
   :root { --bg: #f6f7f5; --surface: #ffffff; --text: #17201b; --muted: #5b665f; --border: #d9ded8; --brand: #0b7a4b; --brand-ink: #ffffff; --soft: #e2f2ea; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f1412; --surface: #171d1a; --text: #e6ece8; --muted: #9aa69f; --border: #2c3631; --brand: #3fbf86; --brand-ink: #062015; --soft: #173326; color-scheme: dark; } }
-  :root[data-theme="dark"] { --bg: #0f1412; --surface: #171d1a; --text: #e6ece8; --muted: #9aa69f; --border: #2c3631; --brand: #3fbf86; --brand-ink: #062015; --soft: #173326; color-scheme: dark; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f1412; --surface: #171d1a; --text: #ffffff; --muted: #c8d2cc; --border: #2c3631; --brand: #3fbf86; --brand-ink: #062015; --soft: #173326; color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg: #0f1412; --surface: #171d1a; --text: #ffffff; --muted: #c8d2cc; --border: #2c3631; --brand: #3fbf86; --brand-ink: #062015; --soft: #173326; color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   header { background: var(--surface); border-bottom: 1px solid var(--border); }

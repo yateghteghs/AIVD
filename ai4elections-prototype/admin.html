@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>AIVD Review Desk</title>
+<script>/* Apply the saved Display choice before the page paints (no flash of the wrong theme). */
+try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aivdTheme === 'light' || aivdTheme === 'dark') document.documentElement.setAttribute('data-theme', aivdTheme); } catch (e) {}</script>
 <style>
   /* Layout: one column; sign-in card, then summary tiles, chart, and work queues. */
   :root {
@@ -18,7 +20,7 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f1412; --surface: #171d1a; --surface-2: #1f2723; --text: #e6ece8; --muted: #9aa69f;
+      --bg: #0f1412; --surface: #171d1a; --surface-2: #1f2723; --text: #ffffff; --muted: #c8d2cc;
       --border: #2c3631; --brand: #3fbf86; --brand-ink: #062015; --brand-soft: #173326;
       --warn: #f0c060; --warn-soft: #3a2e12; --danger: #f08a8a; --danger-soft: #3a1c1c;
       --info: #8fb8f0; --info-soft: #172a42; --grid: #26302b;
@@ -26,7 +28,7 @@
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0f1412; --surface: #171d1a; --surface-2: #1f2723; --text: #e6ece8; --muted: #9aa69f;
+    --bg: #0f1412; --surface: #171d1a; --surface-2: #1f2723; --text: #ffffff; --muted: #c8d2cc;
     --border: #2c3631; --brand: #3fbf86; --brand-ink: #062015; --brand-soft: #173326;
     --warn: #f0c060; --warn-soft: #3a2e12; --danger: #f08a8a; --danger-soft: #3a1c1c;
     --info: #8fb8f0; --info-soft: #172a42; --grid: #26302b;

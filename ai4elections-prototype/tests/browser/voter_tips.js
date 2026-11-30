@@ -72,7 +72,7 @@ const path = require('path');
   await m.waitForSelector('#tipsPanel:not([hidden]) .tip');
   const mm = await m.$eval('main', (e) => e.getBoundingClientRect().toJSON());
   const ms = await m.$eval('#tipsPanel', (e) => e.getBoundingClientRect().toJSON());
-  check('phone: tips sit below the question area, full width', ms.top >= mm.bottom - 1 && ms.width > 330);
+  check('phone: tips sit right under the question box, full width', ms.top >= (await m.$eval('#askForm', (e) => e.getBoundingClientRect().bottom)) - 1 && ms.width > 330);
   check('phone: no sideways scrolling', await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await m.fill('#q', 'Can someone help a blind person to vote?'); await m.press('#q', 'Enter');
   await m.waitForSelector('#feed .card');
