@@ -27,10 +27,60 @@ var AIVD_VOICE_CLIPS = /*JSON*/{
    "h": "0aa7f082",
    "s": 1.3
   },
+  "msg:caveat:en": {
+   "f": "audio/en/msg-caveat.mp3",
+   "h": "de882af7",
+   "s": 3.8
+  },
+  "msg:caveat:ha": {
+   "f": "audio/ha/msg-caveat.mp3",
+   "h": "9de590a9",
+   "s": 4.0
+  },
+  "msg:caveat:ig": {
+   "f": "audio/ig/msg-caveat.mp3",
+   "h": "3cba828f",
+   "s": 3.7
+  },
+  "msg:caveat:pcm": {
+   "f": "audio/pcm/msg-caveat.mp3",
+   "h": "a4e246b3",
+   "s": 4.3
+  },
+  "msg:caveat:yo": {
+   "f": "audio/yo/msg-caveat.mp3",
+   "h": "e836d60a",
+   "s": 3.2
+  },
+  "msg:guidanceCaveat:en": {
+   "f": "audio/en/msg-guidancecaveat.mp3",
+   "h": "957aa3ff",
+   "s": 6.7
+  },
+  "msg:guidanceCaveat:pcm": {
+   "f": "audio/pcm/msg-guidancecaveat.mp3",
+   "h": "a48a279e",
+   "s": 8.5
+  },
+  "msg:guidanceCaveat:yo": {
+   "f": "audio/yo/msg-guidancecaveat.mp3",
+   "h": "bb6fbdb0",
+   "s": 6.1
+  },
   "msg:notCovered:en": {
    "f": "audio/en/msg-notcovered.mp3",
    "h": "4da45c0e",
    "s": 14.2
+  },
+  "msg:notCovered:ha": {
+   "f": "audio/ha/msg-notcovered.mp3",
+   "h": "4d78c5cb",
+   "s": 16.9
+  },
+  "msg:notCovered:ig": {
+   "f": "audio/ig/msg-notcovered.mp3",
+   "h": "80eeb61a",
+   "s": 12.0
   },
   "msg:notCovered:pcm": {
    "f": "audio/pcm/msg-notcovered.mp3",
