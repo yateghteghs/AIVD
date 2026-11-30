@@ -322,7 +322,8 @@
 
   function excerpt(text, queryTerms, maxLen) {
     maxLen = maxLen || 420;
-    var sentences = String(text).split(/(?<=[.;:])\s+/);
+    // (No regex lookbehind: Safari before iOS 16.4 can't parse it.)
+    var sentences = String(text).replace(/([.;:])\s+/g, '$1\u0000').split('\u0000');
     if (text.length <= maxLen) return text;
     // Pick the sentence window with the most query-term hits.
     var best = 0, bestScore = -1;

@@ -383,7 +383,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you can also tap 🎤 on your phone keyboard to speak your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'This translation is a draft and is being checked by native speakers. Quoted law stays in English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk looks', themeIntro: 'You can change this at any time from the Display menu at the top.', moreExamples: 'More examples', fewerExamples: 'Fewer examples', tipsSwipe: 'Swipe for more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
     },
     pcm: {
       askLabel: 'Ask about voting and di Electoral Act', placeholder: 'e.g. Another person fit collect my PVC for me?',
@@ -415,7 +415,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you fit press di 🎤 for your phone keyboard to talk your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'Dis Pidgin na draft; people wey sabi Pidgin well-well dey check am. Di law wey we quote dey for English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk go look', themeIntro: 'You fit change am anytime from di Display menu for top.', moreExamples: 'More examples', fewerExamples: 'Less examples', tipsSwipe: 'Swipe to see more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
     }
   };
 
@@ -898,6 +898,17 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
                      yo: ['yo'], ig: ['ig'], ha: ['ha'], tiv: ['tiv'] };
   var speaking = null;   // { card, btn }
 
+  // Phones only allow speech that starts directly from the tap, so the voice list is kept
+  // ready in advance and speech is started synchronously in the click handler (never after
+  // waiting for voices). If no voices are listed yet, the phone's default voice is used.
+  var VOICES = [];
+  function refreshVoices() { try { VOICES = speechSynthesis.getVoices() || []; } catch (e) { VOICES = []; } }
+  if (TTS) {
+    refreshVoices();
+    if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+    else speechSynthesis.onvoiceschanged = refreshVoices;
+  }
+
   function loadVoices() {
     var v = speechSynthesis.getVoices();
     if (v.length) return Promise.resolve(v);
@@ -989,7 +1000,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   function chunks(text) {
     // Some browsers stop long utterances early, so speak sentence by sentence.
     var out = [];
-    text.split(/(?<=[.!?;:])\s+|\n/).forEach(function (sentence) {
+    text.replace(/([.!?;:])\s+/g, '$1\n').split('\n').forEach(function (sentence) {   // no lookbehind (old iOS)
       sentence = sentence.trim();
       while (sentence.length > 220) {
         var cut = sentence.lastIndexOf(',', 220); if (cut < 80) cut = sentence.lastIndexOf(' ', 220);
@@ -1000,8 +1011,10 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     return out;
   }
   function stopSpeech() {
-    speechSynthesis.cancel();
+    // Only cancel when something is queued: on Android, cancel() right before speak() can swallow the new speech.
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     if (speaking) {
+      clearTimeout(speaking.watch);
       speaking.btn.setAttribute('aria-pressed', 'false');
       speaking.btn.textContent = '🔊 ' + t('listen', speaking.lang);
       speaking = null;
@@ -1014,10 +1027,11 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   }
   function startSpeech(card, r, from) {
     var btn = card.querySelector('.listen-btn'), note = card.querySelector('.listen-note');
-    loadVoices().then(function (voices) {
+    refreshVoices();
+    (function (voices) {
       var L = r.lang, voice = pickVoice(voices, L), rr = r, readEnglish = false;
       note.textContent = '';
-      if (!voice && L !== 'en' && L !== 'pcm') {
+      if (!voice && voices.length && L !== 'en' && L !== 'pcm') {
         // No voice for this language on the device: read the English version instead.
         rr = engine.ask(r.question, { lang: 'en' });
         readEnglish = true;
@@ -1025,21 +1039,29 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
         note.textContent = t('noVoice', L).replace('{lang}', langName(L));
       }
       var parts = chunks(speechText(rr, readEnglish ? 'en' : L));
-      var me = { card: card, btn: btn, lang: L, idx: from };
+      var me = { card: card, btn: btn, lang: L, idx: from, started: false };
       speaking = me;
       btn.setAttribute('aria-pressed', 'true');
       btn.textContent = '■ ' + t('stop', L);
+      var fail = function () {   // tell the voter instead of failing silently
+        if (speaking !== me) return;
+        stopSpeech();
+        note.textContent = t('ttsError', L);
+      };
+      if (speechSynthesis.paused) speechSynthesis.resume();   // Android can be left paused after the page was in the background
       parts.slice(from).forEach(function (part, j) {
         var i = from + j;
         var u = new SpeechSynthesisUtterance(part);
-        if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-NG';
+        if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = readEnglish || L === 'en' || L === 'pcm' ? 'en-NG' : L;
         u.rate = RATES[speechRate];
-        u.onstart = function () { if (speaking === me) me.idx = i; };
+        u.onstart = function () { if (speaking === me) { me.idx = i; me.started = true; clearTimeout(me.watch); } };
         if (i === parts.length - 1) u.onend = function () { if (speaking === me) stopSpeech(); };
-        u.onerror = function (e) { if (speaking === me && e.error !== 'interrupted' && e.error !== 'canceled') stopSpeech(); };
+        u.onerror = function (e) { if (e.error !== 'interrupted' && e.error !== 'canceled') fail(); };
         speechSynthesis.speak(u);
       });
-    });
+      // Nothing started after 6 s (no speech engine, or blocked): say so.
+      me.watch = setTimeout(function () { if (!me.started) fail(); }, 6000);
+    })(VOICES);
   }
   window.addEventListener('pagehide', function () { if (TTS) speechSynthesis.cancel(); });
 

@@ -11,6 +11,7 @@ node ai4elections-prototype/tests/browser/offline_and_bandwidth.js "$PWD/dist" /
 |---|---|
 | `offline_and_bandwidth.js` | service worker caches the app; answers offline; load times on emulated 2G / slow 3G / fast 3G with 4x CPU slowdown |
 | `theme_and_phone.js` | first-visit Display prompt (light / dark / same as phone), header menu, white text in dark mode, choice shared with other pages; phone layout of tips and examples (pass axe.min.js as 3rd argument to scan the prompt) |
+| `listen_phone.js` | read-aloud under phone rules: speech must start from the tap, voices listed late, errors reported to the voter |
 | `voter_tips.js` | voter tips: side panel on desktop, under the answers on phones, contextual tip per answer, topics, languages |
 | `language_switch.js` | choosing a language re-answers what is on screen; quoted law stays in English |
 | `languages_ui.js` | language menu, translated interface, draft/pending notices, Tiv fallback |

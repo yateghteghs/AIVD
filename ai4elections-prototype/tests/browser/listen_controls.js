@@ -12,8 +12,9 @@ const mock = `
   Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: class { constructor(t) { this.text = t; } } });
   Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
     getVoices: () => ${JSON.stringify(VOICES)},
-    speak(u) { window.__spoken.push({ text: u.text, voice: u.voice && u.voice.name, rate: u.rate }); if (window.__spoken.filter(x=>!x.cancel).length === 2 && u.onstart) u.onstart(); },
-    cancel() { window.__spoken.push({ cancel: true }); },
+    speaking: false, pending: false, paused: false, resume() {},
+    speak(u) { this.speaking = true; window.__spoken.push({ text: u.text, voice: u.voice && u.voice.name, rate: u.rate }); if (window.__spoken.filter(x=>!x.cancel).length === 2 && u.onstart) u.onstart(); },
+    cancel() { this.speaking = false; window.__spoken.push({ cancel: true }); },
     addEventListener() {} } });`;
 (async () => {
   const [dist, out] = process.argv.slice(2);
