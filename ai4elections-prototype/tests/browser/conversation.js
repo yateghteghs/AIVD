@@ -17,6 +17,7 @@ const path = require('path');
     await p.fill('#q', 'Is it an offence to sell my vote?'); await p.press('#q', 'Enter');
     await p.waitForSelector('#feed .card .followup');
     check(`${label}: a follow-up box appears under the answer`, (await p.$$('#feed .followup')).length === 1);
+    await p.waitForTimeout(1200);   // read the answer first, like a person (lets the scroll to it finish)
 
     await p.fill('#feed .followup input', 'What is the punishment for it?');
     await p.press('#feed .followup input', 'Enter');
@@ -25,7 +26,7 @@ const path = require('path');
     check(`${label}: follow-up understood ("Following up on" the vote-selling question)`, /Following up on: “Is it an offence to sell my vote\?”/.test(c2));
     check(`${label}: follow-up answered from a vote-selling penalty provision (s. 22 or s. 125)`, /s\. (22|125)\b/.test(await p.textContent('#feed .card:nth-child(2) .cites')));
     check(`${label}: only the latest answer has the follow-up box`, (await p.$$('#feed .followup')).length === 1 && !!(await p.$('#feed .card:nth-child(2) .followup')));
-    await p.waitForTimeout(900);   // smooth scroll
+    await p.waitForFunction(() => { const r = document.querySelector('#feed .card:nth-child(2)').getBoundingClientRect(); return r.top >= 0 && r.top < 80; }, null, { timeout: 4000 }).catch(() => {});   // smooth scroll settles
     check(`${label}: the new answer is scrolled into view`, await p.$eval('#feed .card:nth-child(2)', (e) => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }));
 
     const sugg = await p.$$('#feed .followup .fu-sugg .chip');

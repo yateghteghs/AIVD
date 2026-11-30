@@ -183,6 +183,20 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   .muted { color: var(--muted); }
   footer.site { color: var(--muted); font-size: 12px; padding: 16px 0 28px; border-top: 1px solid var(--border); }
 
+  /* Simplified answer card */
+  #feed .card { scroll-margin-top: 76px; }
+  #feed .card:focus { outline: none; }
+  #feed .card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  @media (max-width: 640px) { #feed .card { scroll-margin-top: 12px; } }
+  .cmp > summary { cursor: pointer; color: var(--brand); font-weight: 600; font-size: 14px; padding: 8px 0 0; min-height: 32px; }
+  .more-src { margin: 8px 0 4px; }
+  .more-src > summary, .voiceset > summary { cursor: pointer; color: var(--brand); font-weight: 600; font-size: 14px; padding: 6px 0; min-height: 32px; list-style-position: inside; }
+  .voiceset { display: inline-block; }
+  .voiceset[open] { display: block; width: 100%; }
+  .voiceset-body { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 2px; }
+  .linkbtn { background: none; border: 0; padding: 3px 0; min-height: 24px; color: var(--brand); text-decoration: underline; cursor: pointer; font-size: 13px; }
+  @media (hover: hover) and (pointer: fine) { .kbdtip { display: none; } }   /* the phone-keyboard tip is for phones */
+
   /* Conversation: follow-up box under the latest answer */
   .fu-of { font-size: 13px; margin: 0 0 2px; }
   .followup { margin: 14px 0 2px; padding-top: 12px; border-top: 1px dashed var(--border); }
@@ -252,7 +266,6 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     <label class="langpick"><span class="sr" data-i18n="themeLabel">Display</span>
       <select id="themeSel" aria-label="Display"></select>
     </label>
-    <button type="button" class="btn" id="queueBtn"><span data-i18n="queue">Review queue</span><span class="count" id="queueCount">0</span></button>
   </div>
 </header>
 
@@ -295,6 +308,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     <nav class="footlinks" aria-label="Site">
       <a href="privacy.html" data-i18n="privacyLink">Privacy notice</a>
       <a href="terms.html" data-i18n="termsLink">Terms of use</a>
+      <button type="button" class="linkbtn" id="queueBtn"><span data-i18n="myReports">My reports</span> (<span id="queueCount">0</span>)</button>
       <a href="admin.html" data-i18n="reviewerLink">Reviewer sign-in</a>
     </nav>
   </footer>
@@ -392,7 +406,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you can also tap 🎤 on your phone keyboard to speak your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'This translation is a draft and is being checked by native speakers. Quoted law stays in English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk looks', themeIntro: 'You can change this at any time from the Display menu at the top.', moreExamples: 'More examples', fewerExamples: 'Fewer examples', tipsSwipe: 'Swipe for more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', followUpLabel: 'Ask a follow-up question', followUpPh: 'e.g. What is the punishment for it?', followingUp: 'Following up on', nextQs: 'You could also ask', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', trustLine: '✓ Answers come from the official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', compareTexts: 'Compare the texts ({n})', followUpLabel: 'Ask a follow-up question', followUpPh: 'e.g. What is the punishment for it?', followingUp: 'Following up on', nextQs: 'You could also ask', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
     },
     pcm: {
       askLabel: 'Ask about voting and di Electoral Act', placeholder: 'e.g. Another person fit collect my PVC for me?',
@@ -424,7 +438,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you fit press di 🎤 for your phone keyboard to talk your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'Dis Pidgin na draft; people wey sabi Pidgin well-well dey check am. Di law wey we quote dey for English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk go look', themeIntro: 'You fit change am anytime from di Display menu for top.', moreExamples: 'More examples', fewerExamples: 'Less examples', tipsSwipe: 'Swipe to see more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', followUpLabel: 'Ask another question about dis', followUpPh: 'e.g. Wetin be di punishment?', followingUp: 'E follow dis question', nextQs: 'You fit also ask', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', trustLine: '✓ Di answers dey come from di official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', compareTexts: 'Compare di texts ({n})', followUpLabel: 'Ask another question about dis', followUpPh: 'e.g. Wetin be di punishment?', followingUp: 'E follow dis question', nextQs: 'You fit also ask', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
     }
   };
 
@@ -480,15 +494,17 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n'), L); });
     document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-ph'), L); });
     var b = $('corpusBanner');
+    var details = t('bannerOk', L).replace('{file}', (AIVD_META.source || {}).file || 'PDF').replace('{n}', AIVD_PROVISIONS.length).replace('{date}', (AIVD_META.generatedAt || '').slice(0, 10)) +
+      (GUIDE ? t('bannerGuide', L).replace('{g}', GUIDE.guidelines.length).replace('{d}', GUIDE.documents.length) : '');
     if (AIVD_META.verified) {
       b.className = 'banner ok';
-      b.textContent = t('bannerOk', L).replace('{file}', (AIVD_META.source || {}).file || 'PDF').replace('{n}', AIVD_PROVISIONS.length).replace('{date}', (AIVD_META.generatedAt || '').slice(0, 10)) +
-        (GUIDE ? t('bannerGuide', L).replace('{g}', GUIDE.guidelines.length).replace('{d}', GUIDE.documents.length) : '');
+      b.textContent = t('trustLine', L);
+      b.title = details;
     } else {
       b.className = 'banner warn';
       b.textContent = t('bannerSample', L);
     }
-    $('siteFooter').textContent = 'AI Voter Desk gives general information from the ' + AIVD_META.actName + (GUIDE ? ' and INEC guideline documents (inecnigeria.org/elections/guidelines)' : '') + ', not legal advice. It never tells you who to vote for. Official results and decisions come from INEC.';
+    $('siteFooter').textContent = 'AI Voter Desk gives general information from the ' + AIVD_META.actName + (GUIDE ? ' and INEC guideline documents (inecnigeria.org/elections/guidelines)' : '') + ', not legal advice. It never tells you who to vote for. Official results and decisions come from INEC. ' + (AIVD_META.verified ? details : '');
   }
 
   $('langSel').addEventListener('change', function () { setLang(this.value); });
@@ -714,6 +730,10 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     results.push(r);
     var card = renderResult(r);
     $('feed').appendChild(card);
+    // Move focus to the new answer before the old follow-up box is removed: removing a focused
+    // box makes phone browsers jump. Screen-reader users also land on the new answer.
+    card.setAttribute('tabindex', '-1');
+    card.focus({ preventScroll: true });
     addFollowUp(card, r);
     showTipFor(r);
     $('q').value = '';
@@ -764,7 +784,8 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     card.className = 'card';
     var html = (r.followUpOf ? '<p class="fu-of muted">↳ ' + esc(t('followingUp', L)) + ': “' + esc(r.followUpOf) + '”</p>' : '') +
       '<p class="q">' + esc(r.question) + '</p>';
-    html += '<div class="meta"><span class="tag ' + r.type + '">' + esc(t(r.type, L)) + '</span>';
+    // Only labels that help the voter: "Not covered"/"Declined", the language, and warnings.
+    html += '<div class="meta">' + (r.type !== 'answer' ? '<span class="tag ' + r.type + '">' + esc(t(r.type, L)) + '</span>' : '');
     html += '<span class="tag">' + esc(langName(L)) + '</span>';
     if (langNotice(L)) html += '<span class="tag unverified">' + esc(LANG_BY[L] && LANG_BY[L].status === 'pending' ? 'Shown in English' : t('draftTag', L)) + '</span>';
     if (r.basis === 'guidance') html += '<span class="tag guide-tag">' + esc(t('fromGuidance', L)) + '</span>';
@@ -776,10 +797,11 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     if (ctip) html += '<div class="card-tip" role="note"><p><b>💡 ' + esc(tipText(ctip.title)) + '.</b> ' + esc(tipText(ctip.body)) +
       '<span class="tip-src">' + esc(tipSources(ctip)) + '</span></p></div>';
     if (TTS) html += '<div class="listen"><button type="button" class="btn listen-btn" aria-pressed="false">🔊 ' + esc(t('listen', L)) + '</button>' +
+      '<details class="voiceset"><summary>⚙ ' + esc(t('voiceSettings', L)) + '</summary><div class="voiceset-body">' +
       '<span class="seg speed" role="group" aria-label="' + esc(t('speed', L)) + '">' +
       ['slow', 'normal', 'fast'].map(function (k) { return '<button type="button" data-rate="' + k + '" aria-pressed="' + (speechRate === k) + '">' + esc(t(k, L)) + '</button>'; }).join('') + '</span>' +
       '<label class="voicepick"><span class="sr">' + esc(t('voice', L)) + '</span><select class="voice-sel" aria-label="' + esc(t('voice', L)) + '"><option value="">' + esc(t('bestVoice', L)) + '</option></select></label>' +
-      '<span class="listen-note muted" aria-live="polite"></span></div>';
+      '</div></details><span class="listen-note muted" aria-live="polite"></span></div>';
 
     function citeTags(c) {
       var tags = '';
@@ -803,20 +825,30 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       return out + '</ul>';
     }
 
-    if (r.citations.length) {
-      html += '<h3 class="sub">' + esc(t('sources', L)) + ' · ' + esc(AIVD_META.actName) + '</h3>' + citeList(r.citations, 'act', true);
+    // The main source is shown open; every other source is one tap away under "More sources".
+    var guideFirst = r.basis === 'guidance' || !r.citations.length;
+    var mainList = guideFirst ? (r.guidance || []) : r.citations;
+    var restAct = guideFirst ? r.citations : r.citations.slice(1);
+    var restGuide = guideFirst ? (r.guidance || []).slice(1) : (r.guidance || []);
+    var related = r.related || [];
+    if (mainList.length) {
+      html += '<h3 class="sub">' + esc(guideFirst ? t('inecGuidance', L) : t('sources', L) + ' · ' + AIVD_META.actName) + '</h3>' +
+        citeList(mainList.slice(0, 1), guideFirst ? 'guide' : 'act', true);
     }
-    if ((r.guidance || []).length) {
-      html += '<h3 class="sub">' + esc(t('inecGuidance', L)) + '</h3>' + citeList(r.guidance, 'guide', r.basis === 'guidance');
-    }
-    if ((r.related || []).length) {
-      html += '<h3 class="sub">' + esc(t('related', L)) + '</h3>' + citeList(r.related, 'related', false);
-    }
+    var extra = '';
+    if (restAct.length) extra += '<h3 class="sub">' + esc(t('sources', L)) + ' · ' + esc(AIVD_META.actName) + '</h3>' + citeList(restAct, 'act', false);
+    if (restGuide.length) extra += '<h3 class="sub">' + esc(t('inecGuidance', L)) + '</h3>' + citeList(restGuide, 'guide', false);
+    if (related.length) extra += '<h3 class="sub">' + esc(t('related', L)) + '</h3>' + citeList(related, 'related', false);
+    var nMore = restAct.length + restGuide.length + related.length;
+    if (nMore) html += mainList.length ? '<details class="more-src"><summary>' + esc(t('moreSources', L).replace('{n}', nMore)) + '</summary>' + extra + '</details>' : extra;
 
     (r.conflicts || []).forEach(function (c) {
       html += '<section class="conflict" aria-label="' + esc(t('conflict', L)) + '"><header>⚖ ' + esc(t('conflict', L)) + ': ' + esc(c.title) +
         (c.reviewed ? '' : ' <span class="tag unverified">' + esc(t('analysisUnreviewed', L)) + '</span>') + '</header><div class="body">';
-      html += '<p class="muted" style="margin:0">' + esc(c.question) + '</p><div class="sources">';
+      // Conclusion first; the full texts and where they differ are one tap away.
+      html += '<div class="resolution"><strong>' + esc(t('resolution', L)) + ':</strong> ' + esc(c['resolution_' + L] || c.resolution) + '</div>';
+      html += '<details class="cmp"><summary>' + esc(t('compareTexts', L).replace('{n}', c.sources.length)) + '</summary>';
+      html += '<p class="muted" style="margin:8px 0 0">' + esc(c.question) + '</p><div class="sources">';
       c.sources.slice().sort(function (a, b) { return a.rank - b.rank; }).forEach(function (src) {
         html += '<div class="src"><div class="rank">' + esc(src.rank === 1 ? t('controlling', L) : t('subsidiary', L)) + ' · ' + esc(src.kind) + '</div>' +
           '<h4>' + esc(src.label) + (src.page ? ' · ' + t('page', L) + ' ' + esc(src.page) : '') + '</h4>' +
@@ -825,8 +857,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
           (src.url ? '<a class="pdf" href="' + esc(src.url + (src.page ? '#page=' + src.page : '')) + '" target="_blank" rel="noopener">' + esc(t('openPdf', L)) + ' ↗</a>' : '') + '</div>';
       });
       html += '</div><p style="margin:6px 0"><strong>' + esc(t('tension', L)) + ':</strong> ' + esc(c['tension_' + L] || c.tension) + '</p>';
-      html += '<div class="resolution"><strong>' + esc(t('resolution', L)) + ':</strong> ' + esc(c['resolution_' + L] || c.resolution) + '</div>';
-      html += '</div></section>';
+      html += '</details></div></section>';
     });
 
     html += '<div class="actions">' +
