@@ -177,6 +177,21 @@ var AIVD_VOICE_CLIPS = /*JSON*/{
    "h": "0d8b3ea2",
    "s": 12.4
   },
+  "prov:s9-3": {
+   "f": "audio/en/prov-s9-3.mp3",
+   "h": "270be5e3",
+   "s": 10.9
+  },
+  "prov:s9-4": {
+   "f": "audio/en/prov-s9-4.mp3",
+   "h": "d62fd643",
+   "s": 13.1
+  },
+  "prov:s9-6": {
+   "f": "audio/en/prov-s9-6.mp3",
+   "h": "ca81de84",
+   "s": 12.0
+  },
   "tip:assisted:en": {
    "f": "audio/en/tip-assisted.mp3",
    "h": "40a0f206",
