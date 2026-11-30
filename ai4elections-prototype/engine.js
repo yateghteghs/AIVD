@@ -315,6 +315,20 @@
   // Answer composition
   // ---------------------------------------------------------------------------
 
+  // ---------------------------------------------------------------------------
+  // Spoken text for pre-recorded voice clips (scripts/voice_texts.js uses the same functions,
+  // and the app plays a clip only if its hash still matches the text, so edits never play stale audio).
+  function hashText(s) {   // FNV-1a over UTF-16 code units, hex
+    var h = 0x811c9dc5;
+    s = String(s);
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function tipSpeech(tip, lang) { return (tip.title[lang] || tip.title.en) + '. ' + (tip.body[lang] || tip.body.en); }
+  function provisionSpeech(p, actName) {
+    return (actName || 'Electoral Act 2026') + ', section ' + p.section + (p.subsection ? ', subsection ' + p.subsection : '') + '. ' + p.text;
+  }
+
   function citationLabel(p, actName) {
     if (!p.section) return actName + ' (section number to be confirmed)';
     return actName + ', s. ' + p.section + (p.subsection ? '(' + p.subsection + ')' : '');
@@ -596,6 +610,9 @@
     detectLanguage: detectLanguage,
     registerLanguagePack: registerLanguagePack,
     applyReviewed: applyReviewed,
+    hashText: hashText,
+    tipSpeech: tipSpeech,
+    provisionSpeech: provisionSpeech,
     makeFlagRecord: makeFlagRecord,
     _internals: { tokenize: tokenize, expand: expand, normalize: normalize, stem: stem, search: search, LEXICON: LEXICON }
   };

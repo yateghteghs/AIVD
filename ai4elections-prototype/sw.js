@@ -13,7 +13,7 @@ const BUILD = '__BUILD__';
 const CACHE = 'aivd-' + BUILD;
 const SHELL = [
   './', 'index.html', 'engine.js', 'config.js', 'manifest.webmanifest',
-  'data/provisions.js', 'data/rules.js', 'data/guidelines.js', 'data/languages.js', 'data/translations_reviewed.js', 'data/tips.js',
+  'data/provisions.js', 'data/rules.js', 'data/guidelines.js', 'data/languages.js', 'data/translations_reviewed.js', 'data/tips.js', 'data/voice_clips.js',
   'privacy.html', 'terms.html', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 
@@ -34,6 +34,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;                 // Supabase, speech service: network only
   if (url.pathname.startsWith('/api/') || /\/admin(\.html)?$/.test(url.pathname)) return;
+
+  // Recorded voice clips: downloaded the first time they are played, then kept (offline too).
+  // Their own cache survives deploys; each URL carries the hash of its text, so changed clips get new URLs.
+  if (url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3')) {
+    const key = url.pathname + url.search;
+    event.respondWith(caches.open('voice-clips-v1').then((c) => c.match(key).then((hit) => hit ||
+      fetch(key).then((res) => { if (res.ok && res.status === 200) c.put(key, res.clone()); return res; }))));
+    return;
+  }
 
   if (url.pathname.endsWith('/config.js')) {                          // network first
     event.respondWith(

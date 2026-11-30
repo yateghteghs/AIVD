@@ -17,6 +17,9 @@ Version: prototype, November 2026 · Authors: Index Prima AIVD team (team detail
   eligibility or registration status; legal advice on a specific dispute; persuasion, profiling or targeting of
   any kind; use as an official INEC channel.
 
+## Recorded voices
+Read-aloud uses pre-recorded clips made with **YarnGPT2** (huggingface.co/saheedniyi/YarnGPT2, Apache-2.0), a Nigerian text-to-speech model, with voices *idera* (English and Pidgin), *yoruba_female2*, *igbo_female2* and *hausa_female1*. Clips are generated offline from fixed text only (tips, messages, refusals, quoted provisions); nothing is generated while a voter uses the app. Limits: pronunciation of Yorùbá, Igbo and Hausa has not yet been checked by native speakers; the audio decoder used is WavTokenizer large-speech v2 (Hugging Face) rather than the checkpoint the model card links on Google Drive, which may affect quality; some single-pass clips ended early, so clips are made sentence by sentence. Each clip carries a hash of its text and is not played if the text changes.
+
 ## Training and data
 No model is trained. The answer corpus is the official Electoral Act 2026 (457 records) and 216 passages from
 5 INEC guidance documents (1 current, 4 dated) ([DATASHEET.md](DATASHEET.md)). The multilingual lexicon

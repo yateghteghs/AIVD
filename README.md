@@ -96,6 +96,7 @@ Main limits:
 - **Accessibility:** WCAG 2.2 AA automated scan passes ([docs/evaluation/accessibility.md](docs/evaluation/accessibility.md)).
   Read-aloud, voice input, keyboard use, and light/dark themes are supported.
 - **Low bandwidth:** 315 KB, installable, works offline after the first visit
+- **Nigerian voices:** voter tips, refusals, "not covered" replies and the most-asked law quotes are pre-recorded with YarnGPT2 (Nigerian-made, Apache-2.0): Nigerian-accented English for English and Pidgin, and Yorùbá, Igbo and Hausa voices. Clips are made offline (`scripts/make_voice_clips.py`), downloaded only when played, then kept for offline use; a clip plays only while the text it was recorded from is unchanged, otherwise the device voice reads it
 - **Voter tips:** 22 short, cited voter-education tips beside the answers (before election day, election day, your rights, offences, spotting fake news); the tip matching each answer appears automatically
   ([docs/evaluation/low_bandwidth_and_offline.md](docs/evaluation/low_bandwidth_and_offline.md)).
 

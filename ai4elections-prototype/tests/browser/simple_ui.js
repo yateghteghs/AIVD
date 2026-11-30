@@ -17,7 +17,8 @@ const path = require('path');
     check(`${label}: technical source details kept in the footer`, /provisions/.test(await p.textContent('#siteFooter')));
     check(`${label}: "My reports" is in the footer and opens the list`, await vis(p, 'footer #queueBtn') && (await p.click('#queueBtn'), await p.waitForSelector('#queueDlg[open]'), true));
     await p.click('#queueClose');
-    check(`${label}: phone-keyboard tip only on touch screens`, (await vis(p, '#kbdTip')) === (label === 'phone'));
+    check(`${label}: start screen is quiet: no keyboard tip, 4 example questions plus "More examples"`, !(await vis(p, '#kbdTip')) &&
+      (await p.$$('#chips .chip:not(.more)')).length === 4 && await vis(p, '#chips .chip.more'));
 
     await p.fill('#q', 'What happens if the BVAS fails at my polling unit and is not replaced?'); await p.press('#q', 'Enter');
     await p.waitForSelector('#feed .card'); await p.waitForTimeout(900);
@@ -31,6 +32,8 @@ const path = require('path');
     await p.click(card + ' .conflict .cmp > summary');
     check(`${label}: "Compare the texts" opens the full texts`, await vis(p, card + ' .conflict .sources'));
     check(`${label}: no sideways scrolling`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (label === 'phone') check('phone: after a question, its answer and follow-up box come before the tips', await p.evaluate(() =>
+      document.querySelector('#feed .followup').getBoundingClientRect().bottom <= document.getElementById('tipsPanel').getBoundingClientRect().top + 1));
     await ctx.close();
   }
   check('no page errors', errs.length === 0);

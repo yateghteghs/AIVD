@@ -72,6 +72,7 @@ WHERE = {
     "trustLine": "Green line at the top of the page", "myReports": "Footer button: the voter's own reported answers",
     "moreSources": "Button that shows the other sources of an answer ({n} = how many)", "voiceSettings": "Button that shows reading speed and voice",
     "compareTexts": "Rule-conflict box: button that shows the full texts ({n} = how many)",
+    "nigVoice": "Note shown while a recorded Nigerian voice is playing",
     "notCovered": "AIVD's reply when the law does not clearly answer", "empty_msg": "",
     "extractiveLead": "First sentence of most answers ({label} = the section, e.g. 'Electoral Act 2026, s. 47(3)')",
     "guidanceLead": "First sentence when the answer comes from INEC guidance", "guidanceCaveat": "Note under guidance answers",

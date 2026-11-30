@@ -59,7 +59,8 @@ var AIVD_UI_STRINGS = {
     ttsError: 'A kò lè gbé ohùn jáde lórí ẹ̀rọ yìí. Ṣàyẹ̀wò ìwọ̀n ohùn (àti ipò ìdákẹ́jẹ́ lórí iPhone), tàbí fi ohùn ìkàwé kún un nínú ètò fóònù rẹ.',
     followUpLabel: 'Béèrè ìbéèrè míì lórí èyí', followUpPh: 'àpẹẹrẹ: Kí ni ìjìyà rẹ̀?', followingUp: 'Ó tẹ̀lé ìbéèrè', nextQs: 'O tún lè béèrè',
     trustLine: '✓ Àwọn ìdáhùn wá láti inú Òfin Ìdìbò 2026 àti ìlànà INEC.', myReports: 'Ìròyìn mi', moreSources: 'Orísun míì ({n})', voiceSettings: 'Ètò ohùn',
-    compareTexts: 'Fi àwọn ọ̀rọ̀ òfin wé ara wọn ({n})'
+    compareTexts: 'Fi àwọn ọ̀rọ̀ òfin wé ara wọn ({n})',
+    nigVoice: 'Ohùn ọmọ Nàìjíríà'
   },
   ig: {
     askLabel: 'Jụọ ajụjụ gbasara ịtụ vootu na Iwu Ntuli Aka (Electoral Act)',
@@ -92,7 +93,8 @@ var AIVD_UI_STRINGS = {
     ttsError: 'Enweghị ike ịkpọ olu na ngwaọrụ a. Lelee olu ekwentị (na ọnọdụ nkịtị na iPhone), ma ọ bụ tinye olu text-to-speech na ntọala ekwentị gị.',
     followUpLabel: 'Jụọ ajụjụ ọzọ gbasara nke a', followUpPh: 'ihe atụ: Gịnị bụ ntaramahụhụ ya?', followingUp: 'Na-esote ajụjụ', nextQs: 'Ị nwekwara ike ịjụ',
     trustLine: '✓ Azịza sitere n’Iwu Ntuli Aka 2026 na ntuziaka INEC.', myReports: 'Akụkọ m', moreSources: 'Isi iyi ndị ọzọ ({n})', voiceSettings: 'Ntọala olu',
-    compareTexts: 'Tụnyere ederede ndị ahụ ({n})'
+    compareTexts: 'Tụnyere ederede ndị ahụ ({n})',
+    nigVoice: 'Olu onye Naịjirịa'
   },
   ha: {
     askLabel: 'Yi tambaya game da zaɓe da Dokar Zaɓe (Electoral Act)',
@@ -125,7 +127,8 @@ var AIVD_UI_STRINGS = {
     ttsError: 'An kasa kunna sautin a wannan na’ura. Duba ƙarar sauti (da yanayin shiru a iPhone), ko ƙara muryar karatu a saitunan wayarka.',
     followUpLabel: 'Yi wata tambaya a kan wannan', followUpPh: 'misali: Menene hukuncinsa?', followingUp: 'Bin tambayar', nextQs: 'Za ka iya tambaya kuma',
     trustLine: '✓ Amsoshi sun fito daga Dokar Zaɓe ta 2026 da ka’idojin INEC.', myReports: 'Rahotannina', moreSources: 'Ƙarin tushe ({n})', voiceSettings: 'Saitunan murya',
-    compareTexts: 'Kwatanta rubuce-rubucen ({n})'
+    compareTexts: 'Kwatanta rubuce-rubucen ({n})',
+    nigVoice: 'Muryar ɗan Najeriya'
   },
   tiv: {
     // Pending: a Tiv speaker should provide these. Until then the interface shows English.

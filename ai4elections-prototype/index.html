@@ -183,6 +183,14 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   .muted { color: var(--muted); }
   footer.site { color: var(--muted); font-size: 12px; padding: 16px 0 28px; border-top: 1px solid var(--border); }
 
+  /* Minimal start screen */
+  #corpusBanner.ok { background: none; border: 0; padding: 0; margin: 14px 2px 0; color: var(--muted); font-size: 13px; }
+  .kbdtip, .tips-intro { display: none !important; }
+  @media (max-width: 1099px) {
+    .tips-intro, .tipcats, .tips-swipe { display: none !important; }
+    .tips h2 { font-size: 15px; margin-bottom: 8px; }
+  }
+
   /* Simplified answer card */
   #feed .card { scroll-margin-top: 76px; }
   #feed .card:focus { outline: none; }
@@ -219,6 +227,8 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   .tip p { margin: 0 0 6px; font-size: 14px; }
   .tip .tip-src { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
   .tip .tip-ask { font-size: 13px; padding: 5px 11px; min-height: 32px; }
+  .tip-actions { display: flex; gap: 8px; align-items: center; }
+  .tip .tip-listen { min-width: 40px; min-height: 32px; padding: 4px 10px; }
   .tipnow { border: 1px solid var(--brand); background: var(--brand-soft); border-radius: var(--radius); padding: 12px 14px; margin: 0 0 14px; }
   .tipnow .tipnow-h { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--brand); margin: 0 0 6px; }
   .tipnow .tip { border: 0; box-shadow: none; padding: 0; background: transparent; }
@@ -358,6 +368,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
 <script src="data/guidelines.js"></script>
 <script src="data/languages.js"></script>
 <script src="data/tips.js"></script>
+<script src="data/voice_clips.js"></script>
 <script src="data/translations_reviewed.js"></script>
 <script src="engine.js"></script>
 <script>
@@ -406,7 +417,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you can also tap 🎤 on your phone keyboard to speak your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'This translation is a draft and is being checked by native speakers. Quoted law stays in English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk looks', themeIntro: 'You can change this at any time from the Display menu at the top.', moreExamples: 'More examples', fewerExamples: 'Fewer examples', tipsSwipe: 'Swipe for more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', trustLine: '✓ Answers come from the official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', compareTexts: 'Compare the texts ({n})', followUpLabel: 'Ask a follow-up question', followUpPh: 'e.g. What is the punishment for it?', followingUp: 'Following up on', nextQs: 'You could also ask', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', trustLine: '✓ Answers come from the official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', nigVoice: 'Nigerian voice', compareTexts: 'Compare the texts ({n})', followUpLabel: 'Ask a follow-up question', followUpPh: 'e.g. What is the punishment for it?', followingUp: 'Following up on', nextQs: 'You could also ask', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
     },
     pcm: {
       askLabel: 'Ask about voting and di Electoral Act', placeholder: 'e.g. Another person fit collect my PVC for me?',
@@ -438,7 +449,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you fit press di 🎤 for your phone keyboard to talk your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'Dis Pidgin na draft; people wey sabi Pidgin well-well dey check am. Di law wey we quote dey for English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk go look', themeIntro: 'You fit change am anytime from di Display menu for top.', moreExamples: 'More examples', fewerExamples: 'Less examples', tipsSwipe: 'Swipe to see more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', trustLine: '✓ Di answers dey come from di official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', compareTexts: 'Compare di texts ({n})', followUpLabel: 'Ask another question about dis', followUpPh: 'e.g. Wetin be di punishment?', followingUp: 'E follow dis question', nextQs: 'You fit also ask', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', trustLine: '✓ Di answers dey come from di official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', nigVoice: 'Naija voice', compareTexts: 'Compare di texts ({n})', followUpLabel: 'Ask another question about dis', followUpPh: 'e.g. Wetin be di punishment?', followingUp: 'E follow dis question', nextQs: 'You fit also ask', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
     }
   };
 
@@ -504,7 +515,8 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       b.className = 'banner warn';
       b.textContent = t('bannerSample', L);
     }
-    $('siteFooter').textContent = 'AI Voter Desk gives general information from the ' + AIVD_META.actName + (GUIDE ? ' and INEC guideline documents (inecnigeria.org/elections/guidelines)' : '') + ', not legal advice. It never tells you who to vote for. Official results and decisions come from INEC. ' + (AIVD_META.verified ? details : '');
+    $('siteFooter').textContent = 'AI Voter Desk gives general information from the ' + AIVD_META.actName + (GUIDE ? ' and INEC guideline documents (inecnigeria.org/elections/guidelines)' : '') + ', not legal advice. It never tells you who to vote for. Official results and decisions come from INEC. ' + (AIVD_META.verified ? details : '') +
+      (Object.keys(CLIPS).length ? ' Nigerian voices: YarnGPT2 (Apache-2.0).' : '');
   }
 
   $('langSel').addEventListener('change', function () { setLang(this.value); });
@@ -542,7 +554,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   function renderExamples() {
     var full = EXAMPLES[langPref] || EXAMPLES.en, box = $('chips');
     // On phones show 4 examples, so the voter tips stay near the top of the screen.
-    var list = WIDE.matches || allExamples ? full : full.slice(0, 4);
+    var list = allExamples ? full : full.slice(0, 4);
     box.innerHTML = '';
     list.forEach(function (ex) {
       var c = document.createElement('button');
@@ -551,7 +563,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       c.addEventListener('click', function () { $('q').value = ex; ask(ex); });
       box.appendChild(c);
     });
-    if (!WIDE.matches && full.length > 4) {
+    if (full.length > 4) {
       var more = document.createElement('button');
       more.type = 'button'; more.className = 'chip more';
       more.setAttribute('aria-expanded', String(allExamples));
@@ -618,7 +630,9 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     el.innerHTML = '<' + h + '>' + esc(tipText(tip.title)) + '</' + h + '>' +
       '<p' + (L !== 'en' && tip.body[L] ? ' lang="' + L + '"' : '') + '>' + esc(tipText(tip.body)) + '</p>' +
       '<p class="tip-src">' + esc(tipSources(tip)) + (tipDraft() ? ' · ' + esc(t('draftTag')) : '') + '</p>' +
-      (tip.ask ? '<button type="button" class="btn tip-ask">' + esc(tl('tipAsk')) + ' →</button>' : '');
+      '<div class="tip-actions">' + (tip.ask ? '<button type="button" class="btn tip-ask">' + esc(tl('tipAsk')) + ' →</button>' : '') +
+      '<button type="button" class="btn tip-listen" aria-pressed="false" aria-label="' + esc(t('listen') + ': ' + tipText(tip.title)) + '">🔊</button></div>';
+    el.querySelector('.tip-listen').addEventListener('click', function () { speakTip(tip, this); });
     var b = el.querySelector('.tip-ask');
     if (b) b.addEventListener('click', function () { $('q').value = tip.ask; ask(tip.ask); });
     return el;
@@ -640,7 +654,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     });
     var list = $('tipList');
     list.innerHTML = '';
-    TIPS.tips.filter(function (x) { return x.cat === tipCat; }).forEach(function (x) { list.appendChild(tipCard(x, 3)); });
+    TIPS.tips.filter(function (x) { return !WIDE.matches || x.cat === tipCat; }).forEach(function (x) { list.appendChild(tipCard(x, 3)); });
     renderTipNow();
   }
   function renderTipNow() {
@@ -664,11 +678,11 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
 
   // Phones/tablets: put the tips right under the question box; wide screens: beside the answers.
   function placeTips() {
-    var a = $('tipsPanel'), anchor = WIDE.matches ? document.querySelector('.cols > main') : $('askForm');
+    var a = $('tipsPanel'), anchor = WIDE.matches ? document.querySelector('.cols > main') : (results.length ? $('feed') : $('askForm'));
     if (a.previousElementSibling !== anchor) anchor.parentNode.insertBefore(a, anchor.nextSibling);
   }
   placeTips();
-  function onWidth() { placeTips(); renderExamples(); }
+  function onWidth() { placeTips(); renderExamples(); renderTips(); }
   if (WIDE.addEventListener) WIDE.addEventListener('change', onWidth); else if (WIDE.addListener) WIDE.addListener(onWidth);
 
   // ---------- display: light / dark / same as the phone ----------
@@ -730,6 +744,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     results.push(r);
     var card = renderResult(r);
     $('feed').appendChild(card);
+    if (results.length === 1) placeTips();   // phones: tips go below the conversation
     // Move focus to the new answer before the old follow-up box is removed: removing a focused
     // box makes phone browsers jump. Screen-reader users also land on the new answer.
     card.setAttribute('tabindex', '-1');
@@ -1057,6 +1072,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   var speechRate = (function () { var r = store('aivd.rate'); return RATES[r] ? r : 'normal'; })();
   function setRate(k) {
     speechRate = RATES[k] ? k : 'normal';
+    if (player) player.defaultPlaybackRate = player.playbackRate = RATES[speechRate];
     store('aivd.rate', speechRate);
     document.querySelectorAll('.speed button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-rate') === speechRate)); });
   }
@@ -1104,14 +1120,110 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     if (speaking) {
       clearTimeout(speaking.watch);
       speaking.btn.setAttribute('aria-pressed', 'false');
-      speaking.btn.textContent = '🔊 ' + t('listen', speaking.lang);
+      speaking.btn.textContent = speaking.tip ? '🔊' : '🔊 ' + t('listen', speaking.lang);
       speaking = null;
     }
   }
+  // ---------- recorded Nigerian voices (YarnGPT2 clips, data/voice_clips.js) ----------
+  // A clip is used only while the hash of the text it was recorded from matches the text now
+  // on screen, so a corrected translation never plays outdated audio. Clips download the first
+  // time they are played and are then kept for offline use by the service worker.
+  var CLIPS = (typeof AIVD_VOICE_CLIPS !== 'undefined' && AIVD_VOICE_CLIPS.clips) || {};
+  var CLIP_LANGS = { en: 1, pcm: 1, yo: 1, ig: 1, ha: 1 };
+  var PROV_BY = {};
+  AIVD_PROVISIONS.forEach(function (p) { PROV_BY[p.id] = p; });
+  function clipUrl(id, text) {
+    var c = CLIPS[id];
+    return c && text && c.h === AIVD.hashText(String(text).trim()) ? c.f + '?h=' + c.h : null;
+  }
+  // Every part of a read-aloud must be recorded, or the device voice reads it all.
+  function answerClips(r) {
+    var L = r.lang;
+    if (!CLIP_LANGS[L]) return null;
+    var urls;
+    if (r.type === 'refused') urls = [clipUrl('guard:' + r.guardrail + ':' + L, r.text)];
+    else if (r.type === 'not_covered') urls = r.reason === 'empty' ? [null] : [clipUrl('msg:notCovered:' + L, r.text)];
+    else {
+      var first = r.basis !== 'guidance' && r.citations[0] && PROV_BY[r.citations[0].id];
+      urls = [clipUrl('msg:audioLead:' + L, ((AIVD_RULES.messages.audioLead || {})[L]) || ''),
+        first ? clipUrl('prov:' + first.id, AIVD.provisionSpeech(first, AIVD_META.actName)) : null,
+        clipUrl('msg:' + (r.basis === 'guidance' ? 'guidanceCaveat' : 'caveat') + ':' + L, r.caveat)];
+    }
+    return urls.every(Boolean) ? urls : null;
+  }
+  var player = typeof Audio !== 'undefined' ? new Audio() : null;
+  var playing = null;   // { urls, i, btn, reset, fallback }
+  if (player) {
+    player.preload = 'auto';
+    player.addEventListener('ended', function () {
+      if (!playing) return;
+      if (++playing.i < playing.urls.length) { player.src = playing.urls[playing.i]; player.play().catch(clipFailed); }
+      else stopClips();
+    });
+    player.addEventListener('error', function () { if (playing && player.getAttribute('src')) clipFailed(); });
+  }
+  function clipFailed() {   // e.g. offline and not downloaded yet: use the device voice instead
+    var p = playing;
+    stopClips();
+    if (p && p.fallback) p.fallback();
+  }
+  function stopClips() {
+    if (!playing) return;
+    var p = playing; playing = null;
+    player.pause(); player.removeAttribute('src'); try { player.load(); } catch (e) {}
+    if (p.reset) p.reset();
+  }
+  function playClips(urls, opts) {   // must run inside the tap (phones)
+    stopClips();
+    playing = { urls: urls, i: 0, btn: opts.btn, reset: opts.reset, fallback: opts.fallback };
+    player.defaultPlaybackRate = player.playbackRate = RATES[speechRate];
+    player.src = urls[0];
+    var pr = player.play();
+    if (pr && pr.catch) pr.catch(function (e) { if (e && e.name !== 'AbortError') clipFailed(); });
+  }
+
   function toggleSpeech(card, r) {
-    var wasMe = speaking && speaking.card === card;
-    stopSpeech();
-    if (!wasMe) startSpeech(card, r, 0);
+    var wasMe = (speaking && speaking.card === card) || (playing && playing.card === card);
+    stopSpeech(); stopClips();
+    if (wasMe) return;
+    var urls = player && answerClips(r);
+    if (!urls) return startSpeech(card, r, 0);
+    var btn = card.querySelector('.listen-btn'), note = card.querySelector('.listen-note');
+    btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■ ' + t('stop', r.lang);
+    note.textContent = '🇳🇬 ' + t('nigVoice', r.lang);
+    playClips(urls, {
+      reset: function () { btn.setAttribute('aria-pressed', 'false'); btn.textContent = '🔊 ' + t('listen', r.lang); note.textContent = ''; },
+      fallback: function () { startSpeech(card, r, 0); }
+    });
+    playing.card = card;
+  }
+
+  // Tip cards: recorded clip, else the device voice.
+  function speakTip(tip, btn) {
+    var L = uiLang(), CL = tip.title[L] && tip.body[L] ? L : 'en';
+    var text = AIVD.tipSpeech(tip, CL);
+    var mine = (playing && playing.tip === tip.id) || (speaking && speaking.tip === tip.id);
+    stopSpeech(); stopClips();
+    if (mine) return;
+    var label = btn.getAttribute('aria-label');
+    var reset = function () { btn.setAttribute('aria-pressed', 'false'); btn.textContent = '🔊'; };
+    btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■';
+    var device = function () {
+      if (!TTS) return reset();
+      refreshVoices();
+      var v = pickVoice(VOICES, CL), u = new SpeechSynthesisUtterance(speakable(text));
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = CL === 'en' || CL === 'pcm' ? 'en-NG' : CL;
+      u.rate = RATES[speechRate];
+      u.onend = u.onerror = function () { if (speaking && speaking.tip === tip.id) { speaking = null; reset(); } };
+      speaking = { tip: tip.id, card: null, btn: btn, lang: CL, idx: 0 };
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      speechSynthesis.speak(u);
+    };
+    var url = player && clipUrl('tip:' + tip.id + ':' + CL, text);
+    if (!url) return device();
+    playClips([url], { reset: reset, fallback: device });
+    playing.tip = tip.id;
+    btn.setAttribute('aria-label', label);
   }
   function startSpeech(card, r, from) {
     var btn = card.querySelector('.listen-btn'), note = card.querySelector('.listen-note');

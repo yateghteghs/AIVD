@@ -181,6 +181,14 @@ var AIVD_RULES = {
       yo: 'Àlàyé gbogbogbò láti inú Òfin Ìdìbò ni èyí, kì í ṣe ìmọ̀ràn òfin.',
       ig: 'Nke a bụ ozi izugbe sitere n\'Iwu Ntuli Aka, ọ bụghị ndụmọdụ iwu.',
       ha: 'Wannan bayani ne na gaba ɗaya daga Dokar Zaɓe, ba shawarar lauya ba.'
+    },
+    // Spoken before the quoted law when an answer is read aloud with a recorded voice.
+    audioLead: {
+      en: 'Here is what the law says.',
+      pcm: 'See wetin di law talk.',
+      yo: 'Èyí ni ohun tí òfin sọ.',
+      ig: 'Nke a bụ ihe iwu kwuru.',
+      ha: 'Ga abin da doka ta ce.'
     }
   }
 };

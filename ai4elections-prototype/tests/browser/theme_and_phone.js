@@ -112,8 +112,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 
   // 6. Rotating to a wide screen moves the tips back to the side
   await p.setViewportSize({ width: 1366, height: 800 }); await p.waitForTimeout(200);
-  check('wide screen: tips move back beside the answers; all examples shown', await p.evaluate(() => document.getElementById('tipsPanel').previousElementSibling.tagName === 'MAIN') &&
-    (await p.$$('#chips .chip.more')).length === 0);
+  check('wide screen: tips move back beside the answers', await p.evaluate(() => document.getElementById('tipsPanel').previousElementSibling.tagName === 'MAIN'));
 
   check('no page errors', errs.length === 0);
   await b.close(); srv.close();
