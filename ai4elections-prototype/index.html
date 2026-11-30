@@ -161,6 +161,15 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   .themechoice[aria-pressed="true"] { border: 2px solid var(--brand); background: var(--brand-soft); }
   .themechoice[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--brand); font-weight: 700; }
   .welcome-go { width: 100%; font-size: 17px; min-height: 52px; margin-top: 6px; }
+  @media (min-width: 860px) {
+    /* Laptops and desktops: two columns, centred, everything on one screen */
+    .welcome-inner { max-width: 1040px; min-height: 100%; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px;
+      align-items: center; align-content: center; padding: 40px 48px; }
+    .welcome h2 { font-size: 40px; margin-bottom: 14px; }
+    .welcome-lead { font-size: 19px; margin-bottom: 22px; }
+    .welcome-brand { margin-bottom: 26px; }
+    .welcome-choose .welcome-block { padding: 20px; }
+  }
   .swatch { width: 40px; height: 28px; border-radius: 7px; border: 1px solid #8a948e; flex: none; }
   .swatch.light { background: linear-gradient(135deg, #ffffff 50%, #e2f2ea 50%); }
   .swatch.dark { background: linear-gradient(135deg, #0f1412 50%, #173326 50%); }
@@ -284,26 +293,30 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
 
 <dialog id="themeDlg" class="welcome" aria-labelledby="welcomeTitle" aria-describedby="welcomeLead">
   <div class="welcome-inner">
+   <div class="welcome-col welcome-intro">
     <div class="welcome-brand"><div class="logo" aria-hidden="true">AIVD</div><span>Index Prima · AI4Elections</span></div>
     <h2 id="welcomeTitle" data-i18n="welcomeTitle">Welcome to AI Voter Desk</h2>
     <p class="welcome-lead" id="welcomeLead" data-i18n="welcomeLead"></p>
     <label class="welcome-lang"><span data-i18n="language">Language</span>
       <select id="welcomeLang"></select>
     </label>
+    <section class="welcome-block offline-card" aria-labelledby="offlineTitle">
+      <h3 id="offlineTitle"><span aria-hidden="true">📶 </span><span data-i18n="offlineTitle">Works offline</span></h3>
+      <p data-i18n="offlineText"></p>
+    </section>
+   </div>
+   <div class="welcome-col welcome-choose">
     <section class="welcome-block" aria-labelledby="themeTitle">
       <h3 id="themeTitle" data-i18n="themeTitle">Choose how AI Voter Desk looks</h3>
       <div class="themechoices" role="group" aria-labelledby="themeTitle">
         <button type="button" class="themechoice" data-theme-choice="light" aria-pressed="false"><span class="swatch light" aria-hidden="true"></span><span data-i18n="themeLight">Light</span></button>
         <button type="button" class="themechoice" data-theme-choice="dark" aria-pressed="false"><span class="swatch dark" aria-hidden="true"></span><span data-i18n="themeDark">Dark</span></button>
-        <button type="button" class="themechoice" data-theme-choice="auto" aria-pressed="true"><span class="swatch auto" aria-hidden="true"></span><span data-i18n="themeAuto">Same as my phone</span></button>
+        <button type="button" class="themechoice" data-theme-choice="auto" aria-pressed="true"><span class="swatch auto" aria-hidden="true"></span><span data-i18n="themeAuto">Same as my device</span></button>
       </div>
       <p class="muted small" data-i18n="themeIntro">You can change this at any time from the Display menu at the top.</p>
     </section>
-    <section class="welcome-block offline-card" aria-labelledby="offlineTitle">
-      <h3 id="offlineTitle"><span aria-hidden="true">📶 </span><span data-i18n="offlineTitle">Works offline</span></h3>
-      <p data-i18n="offlineText"></p>
-    </section>
     <button type="button" class="btn primary welcome-go" id="welcomeGo" data-i18n="continueBtn">Continue to the app</button>
+   </div>
   </div>
 </dialog>
 
@@ -369,8 +382,8 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       speechError: 'Voice input isn\'t working right now. Please type your question.', speakAuto: 'Speaking Yorùbá, Igbo or Hausa? Choose it in the language menu first.',
       kbdTip: 'Tip: you can also tap 🎤 on your phone keyboard to speak your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'This translation is a draft and is being checked by native speakers. Quoted law stays in English.',
-      themeLabel: 'Display', themeAuto: 'Same as my phone', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk looks', themeIntro: 'You can change this at any time from the Display menu at the top.', moreExamples: 'More examples', fewerExamples: 'Fewer examples', tipsSwipe: 'Swipe for more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app'
+      themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk looks', themeIntro: 'You can change this at any time from the Display menu at the top.', moreExamples: 'More examples', fewerExamples: 'Fewer examples', tipsSwipe: 'Swipe for more tips',
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app'
     },
     pcm: {
       askLabel: 'Ask about voting and di Electoral Act', placeholder: 'e.g. Another person fit collect my PVC for me?',
@@ -401,8 +414,8 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       speechError: 'Voice no dey work now. Abeg type your question.', speakAuto: 'You wan talk Yorùbá, Igbo or Hausa? Choose am for di language menu first.',
       kbdTip: 'Tip: you fit press di 🎤 for your phone keyboard to talk your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'Dis Pidgin na draft; people wey sabi Pidgin well-well dey check am. Di law wey we quote dey for English.',
-      themeLabel: 'Display', themeAuto: 'Same as my phone', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk go look', themeIntro: 'You fit change am anytime from di Display menu for top.', moreExamples: 'More examples', fewerExamples: 'Less examples', tipsSwipe: 'Swipe to see more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone. Voice and to send report need network.', continueBtn: 'Enter di app'
+      themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk go look', themeIntro: 'You fit change am anytime from di Display menu for top.', moreExamples: 'More examples', fewerExamples: 'Less examples', tipsSwipe: 'Swipe to see more tips',
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app'
     }
   };
 
@@ -642,7 +655,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   function fillThemeMenu() {
     var sel = $('themeSel'), cur = store(THEME_KEY) || 'auto';
     sel.setAttribute('aria-label', t('themeLabel'));
-    sel.innerHTML = [['auto', '📱 ', 'themeAuto'], ['light', '☀️ ', 'themeLight'], ['dark', '🌙 ', 'themeDark']].map(function (o) {
+    sel.innerHTML = [['auto', '🌓 ', 'themeAuto'], ['light', '☀️ ', 'themeLight'], ['dark', '🌙 ', 'themeDark']].map(function (o) {
       return '<option value="' + o[0] + '">' + o[1] + esc(t(o[2])) + '</option>';
     }).join('');
     sel.value = cur;
