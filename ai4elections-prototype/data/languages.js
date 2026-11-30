@@ -56,7 +56,8 @@ var AIVD_UI_STRINGS = {
     language: 'Èdè', draftNotice: 'Ìtumọ̀ àkọ́kọ́ ni èyí; àwọn tó ń sọ Yorùbá ń ṣàyẹ̀wò rẹ̀. Ọ̀rọ̀ òfin tí a fà yọ wà ní èdè Gẹ̀ẹ́sì.',
     themeLabel: 'Ìrísí', themeAuto: 'Bí ẹ̀rọ mi ṣe rí', themeLight: 'Ìmọ́lẹ̀', themeDark: 'Òkùnkùn', themeTitle: 'Yan bí AI Voter Desk ṣe máa rí', themeIntro: 'O lè yí èyí padà nígbàkúgbà láti inú àtòjọ Ìrísí tó wà lókè.', moreExamples: 'Àpẹẹrẹ míì', fewerExamples: 'Àpẹẹrẹ díẹ̀', tipsSwipe: 'Fà á sẹ́gbẹ̀ẹ́ fún ìmọ̀ràn míì',
     welcomeTitle: 'Ẹ káàbọ̀ sí AI Voter Desk', welcomeLead: 'Béèrè nípa ìdìbò kí o sì gba ìdáhùn láti inú Òfin Ìdìbò 2026 àti ìlànà INEC, pẹ̀lú orísun tí a fà yọ. O kò nílò láti forúkọ sílẹ̀.', offlineTitle: 'Ó ń ṣiṣẹ́ láìsí íńtánẹ́ẹ̀tì', offlineText: 'Lẹ́yìn ìbẹ̀wò àkọ́kọ́ yìí, AI Voter Desk yóò máa ṣiṣẹ́ láìsí íńtánẹ́ẹ̀tì, nítorí Òfin Ìdìbò, ìlànà INEC àti ìmọ̀ràn olùdìbò wà ní ìpamọ́ lórí fóònù tàbí kọ̀ǹpútà rẹ. Ohùn àti fífi ìròyìn ránṣẹ́ nílò íńtánẹ́ẹ̀tì.', continueBtn: 'Tẹ̀síwájú sínú áàpù',
-    ttsError: 'A kò lè gbé ohùn jáde lórí ẹ̀rọ yìí. Ṣàyẹ̀wò ìwọ̀n ohùn (àti ipò ìdákẹ́jẹ́ lórí iPhone), tàbí fi ohùn ìkàwé kún un nínú ètò fóònù rẹ.'
+    ttsError: 'A kò lè gbé ohùn jáde lórí ẹ̀rọ yìí. Ṣàyẹ̀wò ìwọ̀n ohùn (àti ipò ìdákẹ́jẹ́ lórí iPhone), tàbí fi ohùn ìkàwé kún un nínú ètò fóònù rẹ.',
+    followUpLabel: 'Béèrè ìbéèrè míì lórí èyí', followUpPh: 'àpẹẹrẹ: Kí ni ìjìyà rẹ̀?', followingUp: 'Ó tẹ̀lé ìbéèrè', nextQs: 'O tún lè béèrè'
   },
   ig: {
     askLabel: 'Jụọ ajụjụ gbasara ịtụ vootu na Iwu Ntuli Aka (Electoral Act)',
@@ -86,7 +87,8 @@ var AIVD_UI_STRINGS = {
     language: 'Asụsụ', draftNotice: 'Nke a bụ ntụgharị mbụ; ndị na-asụ Igbo na-enyocha ya. Ederede iwu e hotara dị n\'asụsụ Bekee.',
     themeLabel: 'Ọdịdị', themeAuto: 'Dịka ngwaọrụ m', themeLight: 'Ìhè', themeDark: 'Ọchịchịrị', themeTitle: 'Họrọ ka AI Voter Desk ga-esi dị', themeIntro: 'Ị nwere ike ịgbanwe nke a mgbe ọ bụla site na menu Ọdịdị dị n’elu.', moreExamples: 'Ihe atụ ndị ọzọ', fewerExamples: 'Ihe atụ ole na ole', tipsSwipe: 'Kpụgharịa maka ndụmọdụ ndị ọzọ',
     welcomeTitle: 'Nnọọ na AI Voter Desk', welcomeLead: 'Jụọ maka ntuli aka ma nweta azịza sitere n’Iwu Ntuli Aka 2026 na ntuziaka INEC, ya na isi iyi e hotara. Ọ dịghị mkpa ịdebanye aha.', offlineTitle: 'Ọ na-arụ ọrụ na-enweghị ịntanetị', offlineText: 'Mgbe nleta mbụ a gasịrị, AI Voter Desk ga-anọgide na-arụ ọrụ na-enweghị ịntanetị, n’ihi na Iwu Ntuli Aka, ntuziaka INEC na ndụmọdụ ndị ntuli aka echekwara na ekwentị ma ọ bụ kọmputa gị. Olu na iziga akụkọ chọrọ ịntanetị.', continueBtn: 'Gaa n’ime ngwa',
-    ttsError: 'Enweghị ike ịkpọ olu na ngwaọrụ a. Lelee olu ekwentị (na ọnọdụ nkịtị na iPhone), ma ọ bụ tinye olu text-to-speech na ntọala ekwentị gị.'
+    ttsError: 'Enweghị ike ịkpọ olu na ngwaọrụ a. Lelee olu ekwentị (na ọnọdụ nkịtị na iPhone), ma ọ bụ tinye olu text-to-speech na ntọala ekwentị gị.',
+    followUpLabel: 'Jụọ ajụjụ ọzọ gbasara nke a', followUpPh: 'ihe atụ: Gịnị bụ ntaramahụhụ ya?', followingUp: 'Na-esote ajụjụ', nextQs: 'Ị nwekwara ike ịjụ'
   },
   ha: {
     askLabel: 'Yi tambaya game da zaɓe da Dokar Zaɓe (Electoral Act)',
@@ -116,7 +118,8 @@ var AIVD_UI_STRINGS = {
     language: 'Harshe', draftNotice: 'Wannan fassarar farko ce; masu magana da Hausa suna duba ta. Rubutun dokar da aka kawo yana cikin Turanci.',
     themeLabel: 'Yanayin nuni', themeAuto: 'Kamar na\'urata', themeLight: 'Haske', themeDark: 'Duhu', themeTitle: 'Zaɓi yadda AI Voter Desk zai bayyana', themeIntro: 'Za ka iya canza wannan a kowane lokaci daga menu na Yanayin nuni a sama.', moreExamples: 'Ƙarin misalai', fewerExamples: 'Rage misalai', tipsSwipe: 'Ja gefe don ƙarin shawarwari',
     welcomeTitle: 'Barka da zuwa AI Voter Desk', welcomeLead: 'Yi tambaya game da zaɓe ka sami amsa daga Dokar Zaɓe ta 2026 da ka’idojin INEC, tare da tushen da aka ambata. Babu buƙatar yin rajista.', offlineTitle: 'Yana aiki ba tare da intanet ba', offlineText: 'Bayan wannan ziyarar farko, AI Voter Desk zai ci gaba da aiki ba tare da intanet ba, saboda Dokar Zaɓe, ka’idojin INEC da shawarwarin masu zaɓe an ajiye su a wayarka ko kwamfutarka. Murya da aika rahoto suna buƙatar intanet.', continueBtn: 'Ci gaba zuwa manhaja',
-    ttsError: 'An kasa kunna sautin a wannan na’ura. Duba ƙarar sauti (da yanayin shiru a iPhone), ko ƙara muryar karatu a saitunan wayarka.'
+    ttsError: 'An kasa kunna sautin a wannan na’ura. Duba ƙarar sauti (da yanayin shiru a iPhone), ko ƙara muryar karatu a saitunan wayarka.',
+    followUpLabel: 'Yi wata tambaya a kan wannan', followUpPh: 'misali: Menene hukuncinsa?', followingUp: 'Bin tambayar', nextQs: 'Za ka iya tambaya kuma'
   },
   tiv: {
     // Pending: a Tiv speaker should provide these. Until then the interface shows English.

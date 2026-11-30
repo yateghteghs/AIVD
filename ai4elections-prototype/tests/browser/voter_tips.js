@@ -35,7 +35,7 @@ const path = require('path');
 
   await p.fill('#q', 'Is it an offence to sell my vote?'); await p.press('#q', 'Enter');
   await p.waitForSelector('#feed .card:nth-child(2)');
-  check('contextual tip follows the latest answer (vote selling)', (await p.textContent('#tipNow')).includes('Selling your vote'));
+  check('contextual tip follows the latest answer (vote selling)', (await p.textContent('#tipNow')).includes('Buying or selling votes'));
   await p.fill('#q', 'Who should I vote for?'); await p.press('#q', 'Enter');
   await p.waitForSelector('#feed .card:nth-child(3)');
   check('no tip for a refused question', await p.$eval('#tipNow', (e) => e.hidden));

@@ -394,7 +394,47 @@
       return out;
     }
 
+    // Follow-up questions ("What is the punishment for it?", "And if I am blind?"): when the
+    // voter is continuing a conversation, the previous question's words are added to the search.
+    // The combined result is used only if it is a sourced answer; refusals still apply.
+    // A question is read as a follow-up only when it has almost no subject of its own
+    // ("What is the penalty?", "Ìgbà wo?", "Can a party agent do it?") or clearly continues
+    // ("And if…", "What about…"). "Is it an offence to sell my vote?" has its own subject (sell, vote).
+    var CONTINUES = /^(and|but|so|then|what about|how about|what if|and if|if so|wetin about|and wetin|nko|kedu maka|fa)\b/;
+    function looksLikeFollowUp(q) {
+      var words = tokenize(q).length;
+      return words <= 2 || (words <= 4 && CONTINUES.test(normalize(q)));
+    }
     function ask(question, options) {
+      options = options || {};
+      var prev = options.context;
+      var single = askOne(question, options);
+      if (!prev || !prev.question || single.type === 'refused' || single.reason === 'empty' || !looksLikeFollowUp(single.question)) return single;
+      // A short follow-up often looks English to the detector; keep the conversation's language.
+      var lang = options.lang && options.lang !== 'auto' ? options.lang
+        : (single.lang === 'en' && prev.lang && prev.lang !== 'en' && tokenize(single.question).length <= 6 ? prev.lang : single.lang);
+      // A "topic" is a section of the Act (s125) or a paragraph of INEC guidance (reg2026-21).
+      var topicOf = function (id) { id = String(id); return /^s\d/.test(id) ? id.split('-')[0] : id.split('-').slice(0, 2).join('-'); };
+      var prevSections = {};
+      (prev.citations || []).concat(prev.guidance || []).forEach(function (c) { prevSections[topicOf(c.id)] = true; });
+      var sameTopic = function (r) {   // the main (first) source must be on the same topic as before
+        var first = r.type === 'answer' && r.citations.concat(r.guidance || [])[0];
+        return !!first && !!prevSections[topicOf(first.id)];
+      };
+      // On its own the follow-up already lands in the same section as before ("the punishment for it"
+      // → the penalty subsection of the same section): that is the most precise answer.
+      var alone = single.lang === lang ? single : askOne(question, Object.assign({}, options, { lang: lang }));
+      if (sameTopic(alone)) return Object.assign(alone, { followUpOf: prev.question });
+      var combined = askOne(prev.question + ' ' + single.question, Object.assign({}, options, { lang: lang }));
+      if (combined.type === 'refused') return Object.assign(combined, { question: single.question, followUpOf: prev.question });
+      if (combined.type !== 'answer') return alone;
+      // The merged search drifted to an unrelated topic while the question has its own answer:
+      // treat it as a new question ("Is my vote secret?" after a question about phones).
+      if (!sameTopic(combined) && alone.type === 'answer') return alone;
+      return Object.assign(combined, { question: single.question, followUpOf: prev.question });
+    }
+
+    function askOne(question, options) {
       options = options || {};
       var q = String(question || '').trim();
       var lang = options.lang && options.lang !== 'auto' ? options.lang : detectLanguage(q);
@@ -410,6 +450,14 @@
       }
 
       var r = search(index, q, 5, vocab);
+      // "What is the punishment/penalty?": prefer provisions that actually state one
+      // ("liable on conviction to a fine / imprisonment") over ones that only mention the word.
+      var PENALTY_Q = /\b(punish\w*|penalt\w*|sentence\w*|jail\w*|prison\w*|fine|fines|ijiya|hukunci\w*|ntaramahuhu)\b/;
+      var STATES_PENALTY = /liable on conviction|imprisonment for a term|maximum fine|a fine of/i;
+      if (PENALTY_Q.test(normalize(q))) {
+        r.hits.forEach(function (h) { if (STATES_PENALTY.test(h.p.text)) h.score *= 1.6; });
+        r.hits.sort(function (a, b) { return b.score - a.score; });
+      }
       var debug = r.hits.map(function (h) { return { id: h.p.id, score: +h.score.toFixed(3), coverage: +h.coverage.toFixed(2) }; });
       function cite(p) {
         return {

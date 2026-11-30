@@ -206,14 +206,14 @@ var AIVD_TIPS = {
       }
     },
     {
-      id: 'vote-selling', cat: 'law', sources: ['s125-2', 's125-4', 's125-1'], ask: 'Is it an offence to sell my vote?',
-      title: { en: 'Selling your vote is a crime', pcm: 'To sell your vote na crime', yo: 'Títa ìbò rẹ jẹ́ ẹ̀ṣẹ̀', ig: 'Ire vootu gị bụ mpụ', ha: 'Sayar da ƙuri’a laifi ne' },
+      id: 'vote-selling', cat: 'law', sources: ['s22', 's125-2', 's125-4'], ask: 'Is it an offence to sell my vote?',
+      title: { en: 'Buying or selling votes is a crime', pcm: 'To buy or sell vote na crime', yo: 'Ríra tàbí títa ìbò jẹ́ ẹ̀ṣẹ̀', ig: 'Ịzụ ma ọ bụ ire vootu bụ mpụ', ha: 'Saye ko sayar da ƙuri’a laifi ne' },
       body: {
-        en: 'A voter who takes money or gifts to vote, or not to vote, commits bribery. Penalty: up to ₦500,000, 12 months in prison, or both.',
-        pcm: 'Voter wey collect money or gift make e vote, or make e no vote, don commit bribery. Punishment: up to ₦500,000, 12 months for prison, or both.',
-        yo: 'Olùdìbò tó gba owó tàbí ẹ̀bùn láti dìbò tàbí láti má dìbò ti dá ẹ̀ṣẹ̀ àbẹ̀tẹ́lẹ̀. Ìjìyà: tó ₦500,000, oṣù 12 ní ẹ̀wọ̀n, tàbí méjèèjì.',
-        ig: 'Onye ntuli aka nara ego ma ọ bụ onyinye ka ọ tụọ vootu, ma ọ bụ ka ọ ghara ịtụ, emeela mpụ iri ngarị. Ntaramahụhụ: ruo ₦500,000, ọnwa 12 n’ụlọ mkpọrọ, ma ọ bụ ha abụọ.',
-        ha: 'Mai zaɓe da ya karɓi kuɗi ko kyauta don ya zaɓa, ko kada ya zaɓa, ya aikata laifin cin hanci. Hukunci: har ₦500,000, watanni 12 a kurkuku, ko duka biyun.'
+        en: 'Buying or selling votes is an offence: a fine of at least ₦5,000,000 or at least 2 years in prison, or both, and a 10-year ban from standing for election.',
+        pcm: 'To buy or sell vote na offence: fine of at least ₦5,000,000 or at least 2 years for prison, or both, and dem go ban you from contesting election for 10 years.',
+        yo: 'Ríra tàbí títa ìbò jẹ́ ẹ̀ṣẹ̀: owó ìtanràn tó kéré tán ₦5,000,000 tàbí ẹ̀wọ̀n ọdún 2 ó kéré tán, tàbí méjèèjì, àti ìfòfinde ọdún 10 láti dije nínú ìdìbò.',
+        ig: 'Ịzụ ma ọ bụ ire vootu bụ mpụ: ntaramahụhụ ego opekata mpe ₦5,000,000 ma ọ bụ opekata mpe afọ 2 n’ụlọ mkpọrọ, ma ọ bụ ha abụọ, na mmachibido afọ 10 ịzọ ọkwa ntuli aka.',
+        ha: 'Saye ko sayar da ƙuri’a laifi ne: tara aƙalla ₦5,000,000 ko ɗaurin aƙalla shekara 2, ko duka biyun, da hana tsayawa takara na shekara 10.'
       }
     },
     {

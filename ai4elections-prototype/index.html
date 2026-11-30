@@ -183,6 +183,15 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   .muted { color: var(--muted); }
   footer.site { color: var(--muted); font-size: 12px; padding: 16px 0 28px; border-top: 1px solid var(--border); }
 
+  /* Conversation: follow-up box under the latest answer */
+  .fu-of { font-size: 13px; margin: 0 0 2px; }
+  .followup { margin: 14px 0 2px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .followup label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .fu-row { display: flex; gap: 8px; }
+  .fu-row input { flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 9px 14px; font-size: 15px; min-height: 42px; }
+  .fu-sugg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: 13px; }
+  .fu-sugg .chip { color: var(--text); border-style: solid; min-height: 32px; }
+
   /* Voter tips: side panel on wide screens, a section under the answers on phones */
   .tips { margin: 24px 0; }
   .tips h2 { font-size: 17px; margin: 0 0 2px; }
@@ -383,7 +392,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you can also tap 🎤 on your phone keyboard to speak your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'This translation is a draft and is being checked by native speakers. Quoted law stays in English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk looks', themeIntro: 'You can change this at any time from the Display menu at the top.', moreExamples: 'More examples', fewerExamples: 'Fewer examples', tipsSwipe: 'Swipe for more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', followUpLabel: 'Ask a follow-up question', followUpPh: 'e.g. What is the punishment for it?', followingUp: 'Following up on', nextQs: 'You could also ask', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
     },
     pcm: {
       askLabel: 'Ask about voting and di Electoral Act', placeholder: 'e.g. Another person fit collect my PVC for me?',
@@ -415,7 +424,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you fit press di 🎤 for your phone keyboard to talk your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'Dis Pidgin na draft; people wey sabi Pidgin well-well dey check am. Di law wey we quote dey for English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk go look', themeIntro: 'You fit change am anytime from di Display menu for top.', moreExamples: 'More examples', fewerExamples: 'Less examples', tipsSwipe: 'Swipe to see more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', followUpLabel: 'Ask another question about dis', followUpPh: 'e.g. Wetin be di punishment?', followingUp: 'E follow dis question', nextQs: 'You fit also ask', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
     }
   };
 
@@ -500,7 +509,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     if (!results.length) return;
     if (TTS) speechSynthesis.cancel();
     results.forEach(function (old, i) {
-      var r = engine.ask(old.question, { lang: langPref });
+      var r = engine.ask(old.question, { lang: langPref, context: i ? results[i - 1] : null });
       r._idx = old._idx; r._qid = old._qid; r._rating = old._rating; r._flagged = old._flagged;
       results[i] = r;
       if (old._card && old._card.parentNode) {
@@ -508,6 +517,8 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
         old._card.parentNode.replaceChild(card, old._card);
       }
     });
+    var last = results[results.length - 1];
+    addFollowUp(last && last._card, last);
   }
 
   var WIDE = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : { matches: true };
@@ -570,9 +581,11 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     var exact = function (src, c) { return src === c || c.indexOf(src + '-') === 0 || src.indexOf(c + '-') === 0; };
     var sameSection = function (src, c) { return /^s\d/.test(src) && sec(src) === sec(c); };
     // First the exact provision (s. 47(3) → the BVAS tip), then the same section of the Act.
+    // Follow the answer's main source first: for each citation in order, the exact provision,
+    // then the same section of the Act (so s. 125(5) → the vote-selling tip, not a later citation's).
     var tests = [exact, sameSection];
-    for (var k = 0; k < tests.length; k++) {
-      for (var i = 0; i < cited.length; i++) {
+    for (var i = 0; i < cited.length; i++) {
+      for (var k = 0; k < tests.length; k++) {
         for (var j = 0; j < TIPS.tips.length; j++) {
           if (TIPS.tips[j].sources.some(function (src) { return tests[k](src, cited[i]); })) return TIPS.tips[j];
         }
@@ -689,24 +702,68 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   $('askForm').addEventListener('submit', function (e) { e.preventDefault(); ask($('q').value); });
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask($('q').value); } });
 
+  // A conversation: each question is asked with the previous one as context, so follow-ups
+  // like "What is the punishment for it?" are understood (see engine.ask, options.context).
   function ask(q) {
     if (!q || !q.trim()) return;
-    var r = engine.ask(q, { lang: langPref });
+    var prev = results[results.length - 1];
+    var r = engine.ask(q, { lang: langPref, context: prev });
     r._idx = results.length;
     r._qid = uuid();
     logQuestion(r);
     results.push(r);
-    $('feed').appendChild(renderResult(r));
+    var card = renderResult(r);
+    $('feed').appendChild(card);
+    addFollowUp(card, r);
     showTipFor(r);
     $('q').value = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  // Under the latest answer: a box to ask a follow-up, and a few related questions to tap.
+  function followUpSuggestions(r) {
+    if (!TIPS) return [];
+    var tip = tipFor(r), seen = {}, out = [];
+    var pool = tip ? TIPS.tips.filter(function (x) { return x.cat === tip.cat && x !== tip; }) : TIPS.tips.filter(function (x) { return x.cat === 'day'; });
+    if (tip && tip.ask && tip.ask !== r.question && tip.ask !== r.followUpOf) out.push(tip);
+    pool.forEach(function (x) { if (x.ask && out.length < 3 && !seen[x.id] && x.ask !== r.question) { seen[x.id] = 1; out.push(x); } });
+    return out.slice(0, 3);
+  }
+  function addFollowUp(card, r) {
+    document.querySelectorAll('#feed .followup').forEach(function (el) { el.remove(); });
+    if (!card || !r) return;
+    var L = uiLang();
+    var box = document.createElement('form');
+    box.className = 'followup';
+    box.setAttribute('autocomplete', 'off');
+    var id = 'fu-' + r._qid;
+    box.innerHTML = '<label for="' + id + '">' + esc(t('followUpLabel', L)) + '</label>' +
+      '<div class="fu-row"><input type="text" id="' + id + '" maxlength="600" placeholder="' + esc(t('followUpPh', L)) + '">' +
+      '<button class="btn primary" type="submit">' + esc(t('ask', L)) + '</button></div>';
+    var sugg = followUpSuggestions(r);
+    if (sugg.length) {
+      var wrap = document.createElement('div');
+      wrap.className = 'fu-sugg';
+      wrap.innerHTML = '<span class="muted">' + esc(t('nextQs', L)) + ':</span>';
+      sugg.forEach(function (tip) {
+        var c = document.createElement('button');
+        c.type = 'button'; c.className = 'chip'; c.textContent = tipText(tip.title) + ' →';
+        c.addEventListener('click', function () { ask(tip.ask); });
+        wrap.appendChild(c);
+      });
+      box.appendChild(wrap);
+    }
+    box.addEventListener('submit', function (e) { e.preventDefault(); var v = box.querySelector('input').value; if (v.trim()) ask(v); });
+    card.appendChild(box);
   }
 
   function renderResult(r) {
     var L = r.lang;
     var card = document.createElement('article');
     card.className = 'card';
-    var html = '<p class="q">' + esc(r.question) + '</p>';
+    var html = (r.followUpOf ? '<p class="fu-of muted">↳ ' + esc(t('followingUp', L)) + ': “' + esc(r.followUpOf) + '”</p>' : '') +
+      '<p class="q">' + esc(r.question) + '</p>';
     html += '<div class="meta"><span class="tag ' + r.type + '">' + esc(t(r.type, L)) + '</span>';
     html += '<span class="tag">' + esc(langName(L)) + '</span>';
     if (langNotice(L)) html += '<span class="tag unverified">' + esc(LANG_BY[L] && LANG_BY[L].status === 'pending' ? 'Shown in English' : t('draftTag', L)) + '</span>';
