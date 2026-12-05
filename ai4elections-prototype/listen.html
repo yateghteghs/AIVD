@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Voice Check · AI Voter Desk</title>
+<script>/* Same Display choice as the app */ try { var v = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (v === 'light' || v === 'dark') document.documentElement.setAttribute('data-theme', v); } catch (e) {}</script>
+<style>
+  :root {
+    --bg: #f6f7f5; --surface: #ffffff; --surface-2: #eef1ec; --text: #17201b; --muted: #5b665f;
+    --border: #d9ded8; --brand: #0b7a4b; --brand-ink: #ffffff; --brand-soft: #e2f2ea;
+    --ok: #0b7a4b; --warn: #8a5a00; --warn-soft: #fff4d6; --bad: #b42318; --bad-soft: #fde8e6; --focus: #1d4ed8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1412; --surface: #171d1a; --surface-2: #1f2723; --text: #ffffff; --muted: #c8d2cc;
+      --border: #2c3631; --brand: #3fbf86; --brand-ink: #062015; --brand-soft: #173326;
+      --ok: #3fbf86; --warn: #f2c14e; --warn-soft: #3a2e10; --bad: #ff8a80; --bad-soft: #3d1a17; --focus: #8ab4ff;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1412; --surface: #171d1a; --surface-2: #1f2723; --text: #ffffff; --muted: #c8d2cc;
+    --border: #2c3631; --brand: #3fbf86; --brand-ink: #062015; --brand-soft: #173326;
+    --ok: #3fbf86; --warn: #f2c14e; --warn-soft: #3a2e10; --bad: #ff8a80; --bad-soft: #3d1a17; --focus: #8ab4ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 120px; }
+  header { padding: 20px 0 8px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .setup { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 10px; margin: 12px 0; }
+  .setup label { font-weight: 600; font-size: 14px; display: block; margin-bottom: 4px; }
+  select, input, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; width: 100%; }
+  .how { font-size: 14px; }
+  .how li { margin-bottom: 4px; }
+  .clip { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .clip[data-v="ok"] { border-color: var(--ok); }
+  .clip[data-v="minor"] { border-color: var(--warn); }
+  .clip[data-v="wrong"] { border-color: var(--bad); }
+  .clip .where { font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .clip .text { margin: 0 0 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; cursor: pointer; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 14px; min-height: 44px; }
+  button.play { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 600; }
+  button[aria-pressed="true"].v-ok { background: var(--brand-soft); border-color: var(--ok); font-weight: 600; }
+  button[aria-pressed="true"].v-minor { background: var(--warn-soft); border-color: var(--warn); font-weight: 600; }
+  button[aria-pressed="true"].v-wrong { background: var(--bad-soft); border-color: var(--bad); font-weight: 600; }
+  .note { margin-top: 8px; }
+  .note[hidden] { display: none; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .bar .in { max-width: 760px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .bar .prog { margin-right: auto; font-weight: 600; }
+  .bar button.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 600; }
+  #msg { flex-basis: 100%; font-size: 14px; margin: 0; }
+  .empty { padding: 20px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>AI Voter Desk · Voice Check</h1>
+    <p class="muted">Listen to the recorded Nigerian voice and tell us if it sounds right. About 15 minutes per language.</p>
+  </header>
+
+  <section class="setup" aria-label="Before you start">
+    <div><label for="lang">Language to check</label><select id="lang"></select></div>
+    <div><label for="who">Your name (so we can credit you)</label><input id="who" autocomplete="name" placeholder="e.g. Adaeze O."></div>
+    <ol class="how">
+      <li>Tap <b>▶ Play</b> and listen. Read the text while it plays.</li>
+      <li>Choose <b>✅ Sounds right</b>, <b>⚠️ Small problem</b> (understandable, but a word or tone is off) or <b>❌ Wrong</b> (hard to understand, wrong words, or it sounds bad).</li>
+      <li>For a problem, write which word is wrong and how it should sound.</li>
+      <li>When you finish, tap <b>Send results</b> (or <b>Copy</b> and paste them in WhatsApp or email to the team). Your answers are kept on this phone until then.</li>
+    </ol>
+  </section>
+
+  <div id="list" aria-live="polite"></div>
+</div>
+
+<div class="bar">
+  <div class="in">
+    <span class="prog" id="prog">0 of 0 checked</span>
+    <button type="button" id="copy">Copy</button>
+    <button type="button" class="primary" id="send">Send results</button>
+    <p id="msg" class="muted" role="status"></p>
+  </div>
+</div>
+
+<script src="data/voice_review.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DATA = (window.AIVD_VOICE_REVIEW || { clips: [] });
+  var NAMES = { yo: 'Yorùbá', ig: 'Igbo', ha: 'Hausa', pcm: 'Nigerian Pidgin', en: 'English (Nigerian accent)' };
+  var ORDER = ['yo', 'ig', 'ha', 'pcm', 'en'];
+  var KEY = 'aivd.voicecheck.v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  state.answers = state.answers || {};
+
+  // Where each clip is heard in the app
+  function where(id) {
+    var k = id.split(':');
+    if (k[0] === 'tip') return 'Voter tip';
+    if (k[0] === 'guard') return 'Refusal message';
+    if (k[0] === 'prov') return 'Quoted law (' + k[1].replace(/^s(\d+)-?(\w*)$/, function (m, a, b) { return 's. ' + a + (b ? '(' + b + ')' : ''); }) + ')';
+    var m = { notCovered: '"Not found" reply', offTopic: 'Off-topic reply', caveat: 'Note after an answer', guidanceCaveat: 'Note after an INEC guidance answer', audioLead: 'Spoken before the law is read' };
+    return m[k[1]] || ('Chat reply: ' + k[1].replace(/^chat_/, ''));
+  }
+
+  var langs = ORDER.filter(function (l) { return DATA.clips.some(function (c) { return c.lang === l; }); });
+  var q = (location.search.match(/[?&]lang=(\w+)/) || [])[1];
+  $('lang').innerHTML = langs.map(function (l) {
+    return '<option value="' + l + '">' + esc(NAMES[l] || l) + ' (' + DATA.clips.filter(function (c) { return c.lang === l; }).length + ' clips)</option>';
+  }).join('');
+  $('lang').value = langs.indexOf(q) >= 0 ? q : (state.lang && langs.indexOf(state.lang) >= 0 ? state.lang : langs[0]);
+  $('who').value = state.who || '';
+  $('who').addEventListener('input', function () { state.who = this.value; save(); });
+  $('lang').addEventListener('change', function () { state.lang = this.value; save(); render(); });
+
+  var audio = new Audio(), playingBtn = null;
+  function stop() { audio.pause(); if (playingBtn) { playingBtn.textContent = '▶ Play'; playingBtn.setAttribute('aria-pressed', 'false'); } playingBtn = null; }
+  audio.addEventListener('ended', stop);
+  audio.addEventListener('error', function () { if (playingBtn) { $('msg').textContent = 'That clip could not play. Check your connection and try again.'; } stop(); });
+
+  function clips() { var L = $('lang').value; return DATA.clips.filter(function (c) { return c.lang === L; }); }
+  function render() {
+    stop();
+    var list = clips(), box = $('list');
+    if (!list.length) { box.innerHTML = '<p class="empty muted">No recorded clips for this language.</p>'; return progress(); }
+    box.innerHTML = '';
+    list.forEach(function (c, i) {
+      var a = state.answers[c.id + '@' + c.h] || {};
+      var el = document.createElement('article');
+      el.className = 'clip'; el.setAttribute('data-v', a.v || '');
+      el.setAttribute('aria-label', 'Clip ' + (i + 1) + ' of ' + list.length);
+      el.innerHTML = '<p class="where">' + (i + 1) + ' / ' + list.length + ' · ' + esc(where(c.id)) + ' · ' + c.s + ' s</p>' +
+        '<p class="text" lang="' + (c.lang === 'pcm' ? 'pcm' : c.lang) + '">' + esc(c.text) + '</p>' +
+        '<div class="row"><button type="button" class="play" aria-pressed="false">▶ Play</button>' +
+        '<span role="group" aria-label="How does it sound?" class="row">' +
+        '<button type="button" class="v-ok" data-v="ok" aria-pressed="' + (a.v === 'ok') + '">✅ Sounds right</button>' +
+        '<button type="button" class="v-minor" data-v="minor" aria-pressed="' + (a.v === 'minor') + '">⚠️ Small problem</button>' +
+        '<button type="button" class="v-wrong" data-v="wrong" aria-pressed="' + (a.v === 'wrong') + '">❌ Wrong</button></span></div>' +
+        '<div class="note"' + (a.v === 'minor' || a.v === 'wrong' ? '' : ' hidden') + '><label class="muted" for="n-' + i + '">Which word, and how should it sound?</label>' +
+        '<textarea id="n-' + i + '" rows="2">' + esc(a.note || '') + '</textarea></div>';
+      el.querySelector('.play').addEventListener('click', function () {
+        var mine = playingBtn === this; stop(); if (mine) return;
+        audio.src = c.f; playingBtn = this; this.textContent = '■ Stop'; this.setAttribute('aria-pressed', 'true');
+        var pr = audio.play(); if (pr && pr.catch) pr.catch(function () {});
+      });
+      el.querySelectorAll('[data-v]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-v'), k = c.id + '@' + c.h;
+          state.answers[k] = Object.assign({}, state.answers[k], { v: v, id: c.id, h: c.h, lang: c.lang });
+          save();
+          el.setAttribute('data-v', v);
+          el.querySelectorAll('[data-v]').forEach(function (x) { if (x.tagName === 'BUTTON') x.setAttribute('aria-pressed', String(x === b)); });
+          var n = el.querySelector('.note'); n.hidden = v === 'ok';
+          if (v !== 'ok') n.querySelector('textarea').focus();
+          progress();
+        });
+      });
+      el.querySelector('textarea').addEventListener('input', function () {
+        var k = c.id + '@' + c.h; state.answers[k] = Object.assign({}, state.answers[k], { note: this.value }); save();
+      });
+      box.appendChild(el);
+    });
+    progress();
+  }
+  function done() { return clips().filter(function (c) { var a = state.answers[c.id + '@' + c.h]; return a && a.v; }); }
+  function progress() {
+    var list = clips(), d = done().length;
+    $('prog').textContent = d + ' of ' + list.length + ' checked';
+  }
+  // Results as CSV: one row per clip. scripts/import_voice_review.py reads it.
+  function csv() {
+    var cell = function (s) { s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    var rows = [['clip', 'lang', 'hash', 'verdict', 'note', 'reviewer', 'text']];
+    clips().forEach(function (c) {
+      var a = state.answers[c.id + '@' + c.h] || {};
+      rows.push([c.id, c.lang, c.h, a.v || '', a.note || '', state.who || '', c.text]);
+    });
+    return rows.map(function (r) { return r.map(cell).join(','); }).join('\n') + '\n';
+  }
+  function summary() {
+    var list = clips(), by = { ok: 0, minor: 0, wrong: 0 };
+    done().forEach(function (c) { by[state.answers[c.id + '@' + c.h].v]++; });
+    return 'AIVD voice check, ' + (NAMES[$('lang').value] || $('lang').value) + (state.who ? ', by ' + state.who : '') + ': ' +
+      by.ok + ' right, ' + by.minor + ' small problem, ' + by.wrong + ' wrong, ' + (list.length - done().length) + ' not checked.';
+  }
+  function fileName() { return 'AIVD-voice-check-' + $('lang').value + (state.who ? '-' + state.who.replace(/[^A-Za-z0-9]+/g, '-') : '') + '.csv'; }
+  $('send').addEventListener('click', function () {
+    var text = csv();
+    var file = typeof File !== 'undefined' ? new File([text], fileName(), { type: 'text/csv' }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {   // phones: share sheet (WhatsApp, email…)
+      navigator.share({ files: [file], title: 'AIVD voice check', text: summary() }).catch(function () {});
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    $('msg').textContent = 'Saved ' + fileName() + '. Send this file to the AIVD team. ' + summary();
+  });
+  $('copy').addEventListener('click', function () {
+    var text = summary() + '\n\n' + csv();
+    var ok = function () { $('msg').textContent = 'Copied. Paste it in WhatsApp or email to the AIVD team.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { $('msg').textContent = 'Could not copy here. Use Send results instead.'; });
+    else $('msg').textContent = 'Could not copy here. Use Send results instead.';
+  });
+  render();
+})();
+</script>
+</body>
+</html>

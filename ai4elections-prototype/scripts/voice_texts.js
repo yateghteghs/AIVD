@@ -21,6 +21,9 @@ try { reviewed = require(path.join(root, 'data', 'translations_reviewed.js')); }
 AIVD.applyReviewed(reviewed, { rules, tips: TIPS, ui: L.ui });
 
 const LANGS = ['en', 'pcm', 'yo', 'ig', 'ha'];
+
+// Every clip text. provisionIds: which law quotes are recorded (default: those already in the manifest).
+function voiceTexts(provisionIds) {
 const out = [];
 const add = (id, lang, text) => { if (text && String(text).trim()) out.push({ id, lang, text: String(text).trim() }); };
 
@@ -28,9 +31,13 @@ TIPS.tips.forEach((t) => LANGS.forEach((l) => t.title[l] && t.body[l] && add(`ti
 ['notCovered', 'caveat', 'guidanceCaveat', 'audioLead', 'offTopic'].concat(Object.keys(rules.messages).filter((k) => /^chat_/.test(k) && k !== 'chat_funFact')).forEach((k) => LANGS.forEach((l) => rules.messages[k] && rules.messages[k][l] && add(`msg:${k}:${l}`, l, rules.messages[k][l])));
 rules.guardrails.forEach((g) => LANGS.forEach((l) => g.message[l] && add(`guard:${g.id}:${l}`, l, g.message[l])));
 
-const at = process.argv.indexOf('--provisions');
-if (at > 0) {
-  const want = process.argv[at + 1].split(',');
-  provisions.filter((p) => want.includes(p.id)).forEach((p) => add('prov:' + p.id, 'en', AIVD.provisionSpeech(p, meta.actName)));
+const want = provisionIds || [];
+provisions.filter((p) => want.includes(p.id)).forEach((p) => add('prov:' + p.id, 'en', AIVD.provisionSpeech(p, meta.actName)));
+return out;
 }
-process.stdout.write(JSON.stringify(out, null, 1));
+module.exports = { voiceTexts };
+
+if (require.main === module) {
+  const at = process.argv.indexOf('--provisions');
+  process.stdout.write(JSON.stringify(voiceTexts(at > 0 ? process.argv[at + 1].split(',') : []), null, 1));
+}

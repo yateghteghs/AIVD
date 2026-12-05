@@ -32,7 +32,7 @@ const builds = {
 const suites = [
   ['chat_fun', 'plain'], ['conversation', 'plain', axe], ['simple_ui', 'plain'], ['theme_and_phone', 'plain'],
   ['voter_tips', 'plain'], ['language_switch', 'plain'], ['languages_ui', 'plain'], ['listen_controls', 'plain'],
-  ['listen_phone', 'plain'], ['voice_clips', 'plain'], ['offline_and_bandwidth', 'plain'],
+  ['listen_phone', 'plain'], ['voice_clips', 'plain'], ['voice_check', 'plain'], ['offline_and_bandwidth', 'plain'],
   ['team_panel', 'review'], ['review_desk', 'review'], ['roles_tabs', 'review'], ['password_signin', 'review'],
   ['voice_input', 'voice']
 ];

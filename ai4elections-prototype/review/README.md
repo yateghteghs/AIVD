@@ -19,6 +19,33 @@ Each workbook has four tabs:
 
 It takes about 90–120 minutes. Only the yellow cells need input.
 
+## Voice Check (the recorded Nigerian voices)
+
+The app reads tips, replies and law quotes aloud with recorded Nigerian voices (YarnGPT2). A native speaker
+should listen to each one. Send them the link for their language; it works on a phone and takes about
+15 minutes (39 clips each for Yorùbá, Igbo, Hausa and Pidgin; 84 for English, including the law quotes):
+
+| Language | Link |
+|---|---|
+| Yorùbá | https://aivd-five.vercel.app/listen?lang=yo |
+| Igbo | https://aivd-five.vercel.app/listen?lang=ig |
+| Hausa | https://aivd-five.vercel.app/listen?lang=ha |
+| Pidgin | https://aivd-five.vercel.app/listen?lang=pcm |
+| English | https://aivd-five.vercel.app/listen?lang=en |
+
+For each clip they tap ▶ Play, then ✅ Sounds right, ⚠️ Small problem or ❌ Wrong, with a note for problems.
+Answers are kept on their phone until they tap **Send results** (share sheet or a CSV download) or
+**Copy** (paste into WhatsApp or email). When the file comes back:
+
+```bash
+python3 scripts/import_voice_review.py returned/AIVD-voice-check-yo-*.csv           # report
+python3 scripts/import_voice_review.py --apply returned/AIVD-voice-check-yo-*.csv   # record it; switch off clips marked wrong
+```
+
+`--apply` writes the verdicts to `review/voice_check.json` and removes clips marked **wrong** from
+`data/voice_clips.js`, so the phone's own voice reads that text until it is re-recorded (the report prints
+the re-record command). A result only applies to the exact recording that was checked.
+
 ## When a workbook comes back
 
 ```bash
