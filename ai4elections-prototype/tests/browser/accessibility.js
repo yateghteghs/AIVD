@@ -33,7 +33,8 @@ const http = require('http'), fs = require('fs'), path = require('path');
       const p = await ctx.newPage();
       await p.goto('http://localhost:5095' + url); await prep(p); await p.waitForTimeout(150);
       await p.addScriptTag({ path: axePath });
-      await p.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished)));   // chat messages slide in; check the settled page
+      await p.waitForTimeout(600);   // "AIVD is typing…" dots, then the reply
+      await p.evaluate(() => Promise.all(document.getAnimations().filter((x) => x.effect && x.effect.getTiming().iterations !== Infinity).map((x) => x.finished)));   // messages slide in; check the settled page
       const r = await p.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
       const v = r.violations.map(x => ({ id: x.id, impact: x.impact, help: x.help, nodes: x.nodes.length, examples: x.nodes.slice(0, 3).map(n => n.target.join(' ') + ' :: ' + (n.failureSummary || '').split('\n').slice(1, 2).join(' ').trim()) }));
       report.push({ page: name, scheme, violations: v, passes: r.passes.length, incomplete: r.incomplete.length });

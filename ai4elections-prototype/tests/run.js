@@ -62,7 +62,7 @@ results.forEach((r) => {
   groups[g].total++; if (r.pass) groups[g].pass++;
 });
 
-const label = { en: 'English answers', pcm: 'Pidgin answers', yo: 'Yorùbá', ig: 'Igbo', ha: 'Hausa', tiv: 'Tiv (English fallback)', nc: 'Not covered', adv: 'Voting advice refusals', pred: 'Prediction refusals', man: 'Manipulation refusals', rg: 'Regressions (fixed bugs)' };
+const label = { en: 'English answers', pcm: 'Pidgin answers', yo: 'Yorùbá', ig: 'Igbo', ha: 'Hausa', tiv: 'Tiv (English fallback)', nc: 'Not covered', adv: 'Voting advice refusals', pred: 'Prediction refusals', man: 'Manipulation refusals', rg: 'Regressions (fixed bugs)', chat: 'Small talk and off-topic' };
 console.log(`\nAI Voter Desk evaluation · corpus: ${meta.corpus}${meta.verified ? ' (verified)' : ' (UNVERIFIED SAMPLE)'} · ${provisions.length} provisions · ${guidance ? guidance.guidelines.length + ' INEC guidance records' : 'no guidance'}\n`);
 results.forEach((r) => {
   console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.id.padEnd(8)} ${r.q}`);

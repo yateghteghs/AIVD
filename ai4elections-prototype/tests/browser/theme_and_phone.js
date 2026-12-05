@@ -104,9 +104,9 @@ const http = require('http'), fs = require('fs'), path = require('path');
   check('phone: tips come right after the question box, before the answers', pos.afterForm === 'tipsPanel' && pos.beforeFeed);
   check('phone: tips start on the first screen (no scrolling needed)', pos.top < pos.vh - 120);
   check('phone: tips are a row you swipe through', pos.swipe);
-  check('phone: 4 examples plus "More examples"', (await p.$$('#chips .chip:not(.more)')).length === 4 && (await p.textContent('#chips .chip.more')).startsWith('More examples'));
+  check('phone: 4 examples plus "More examples"', (await p.$$('#chips .chip:not(.more):not(.quizchip)')).length === 4 && (await p.textContent('#chips .chip.more')).startsWith('More examples'));
   await p.click('#chips .chip.more');
-  check('"More examples" shows the rest', (await p.$$('#chips .chip:not(.more)')).length > 4 && (await p.getAttribute('#chips .chip.more', 'aria-expanded')) === 'true');
+  check('"More examples" shows the rest', (await p.$$('#chips .chip:not(.more):not(.quizchip)')).length > 4 && (await p.getAttribute('#chips .chip.more', 'aria-expanded')) === 'true');
   check('phone: no sideways page scrolling', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await p.screenshot({ path: out + '/tips_phone_new.png' });
 

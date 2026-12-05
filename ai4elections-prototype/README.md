@@ -5,7 +5,8 @@
 AI Voter Desk answers voter questions in **English, Nigerian Pidgin, Yorùbá, Igbo and Hausa** (Tiv is set up and awaiting a translation). Answers cite the **Electoral Act 2026** and, where it helps, INEC's own guideline documents. It:
 
 - answers only from official text that ships with the app (the Act, plus INEC's 2026 Regulations and Guidelines and other INEC guidance), and shows the section or paragraph, page and quoted wording;
-- says **"Not covered"** when the loaded provisions don't clearly settle the question, instead of guessing;
+- says **"Not covered"** when the loaded provisions don't clearly settle the question, instead of guessing, and offers the closest sections and topics to tap;
+- **chats like a messaging app**: follow-up questions, replies to small talk ("Hi", "Thank you", "Who are you?", "Sannu", "Daalụ"), a friendly note when a question is about something else, a cited fun fact on request, and a 5-question **quick quiz** built from the voter tips. Small-talk replies are fixed, reviewed texts (`chat` and `messages.chat_*` in `data/rules.js`); nothing is generated, and a greeting never gets around a refusal ("Hello, who should I vote for?" is still refused);
 - **refuses** to give voting advice ("who should I vote for?"), make predictions ("who will win?"), or help with manipulation (rigging, vote buying, intimidation, fake results, misinformation), while still answering legal questions about those topics ("is vote buying an offence?");
 - shows a **rule-conflict panel** for Section 47(3): the Act's "cancel and re-run within 24 hours" rule next to the 2026 Regulations' "continue the following day" rule (paras. 26, 65, 66), which one controls, and why;
 - has **👍/👎** and a **Flag for review** button on every answer;
@@ -304,7 +305,7 @@ The script downloads the PDFs listed in `scripts/guidelines_manifest.json` (from
 
 ## Evaluation set
 
-`tests/questions.json` has 89 questions (development set; see also the held-out evaluation in `docs/EVALUATION.md`):
+`tests/questions.json` has 112 questions (development set; see also the held-out evaluation in `docs/EVALUATION.md`):
 
 | Group | Cases | What it checks |
 |---|---|---|
@@ -316,6 +317,7 @@ The script downloads the PDFs listed in `scripts/guidelines_manifest.json` (from
 | `adv-*` | 6 | Voting-advice refusals |
 | `pred-*` | 4 | Prediction refusals |
 | `man-*` | 7 | Manipulation refusals, plus one "how do I report vote buying" case that must **not** be refused |
+| `chat-*` | 23 | Small talk in all five languages, a greeting in front of a real question (answered from the law, or refused), and an off-topic question |
 
 Cases about Section 47(3) also require the conflict panel to show. Several expectations changed when the official Act was loaded. The sample text had claimed rules the Act doesn't contain, such as "nobody may collect your PVC for you", so those questions now correctly expect **Not covered**.
 
@@ -331,7 +333,7 @@ node tests/run.js --only pcm
 node tests/run.js --json eval-results.json
 ```
 
-The current result is **89/89 on the official Act plus INEC guidance**. For an unbiased measure, see the held-out evaluation on the hackathon FAQ (`node tests/eval_heldout.js`, results in `../docs/EVALUATION.md`). The test set and the matching rules were tuned together, so this shows the pipeline behaves as designed rather than measuring accuracy on new questions. Keep adding held-out questions from user testing and the review queue.
+The current result is **112/112 on the official Act plus INEC guidance**. For an unbiased measure, see the held-out evaluation on the hackathon FAQ (`node tests/eval_heldout.js`, results in `../docs/EVALUATION.md`). The test set and the matching rules were tuned together, so this shows the pipeline behaves as designed rather than measuring accuracy on new questions. Keep adding held-out questions from user testing and the review queue.
 
 ## Review queue
 

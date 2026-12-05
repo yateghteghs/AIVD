@@ -18,7 +18,7 @@ const path = require('path');
     check(`${label}: "My reports" is in the footer and opens the list`, await vis(p, 'footer #queueBtn') && (await p.click('#queueBtn'), await p.waitForSelector('#queueDlg[open]'), true));
     await p.click('#queueClose');
     check(`${label}: start screen is quiet: no keyboard tip, 4 example questions plus "More examples"`, !(await vis(p, '#kbdTip')) &&
-      (await p.$$('#chips .chip:not(.more)')).length === 4 && await vis(p, '#chips .chip.more'));
+      (await p.$$('#chips .chip:not(.more):not(.quizchip)')).length === 4 && await vis(p, '#chips .chip.more'));
 
     await p.fill('#q', 'What happens if the BVAS fails at my polling unit and is not replaced?'); await p.press('#q', 'Enter');
     await p.waitForSelector('#feed .card'); await p.waitForTimeout(900);

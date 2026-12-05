@@ -45,7 +45,7 @@ in the approved corpus; AIVD correctly said "Not covered" for them in every lang
 Igbo 10% → 30%, overall 43% → 52%. English and Pidgin unchanged. Unsupported answers 3 → 4.
 **After the unsupported-answer fixes (30 Nov 2026):** unsupported 4 → 0; useful 52% → 53% (Hausa 25% → 30%).
 
-**Development set:** 89/89 pass (85 plus 4 regression cases for the fixed bugs; expected, since it was used
+**Development set:** 112/112 pass (85, plus 4 regression cases for the fixed bugs and 23 small-talk and off-topic cases; expected, since it was used
 for tuning).
 
 Confidence: with 20 questions per language, each figure has a wide margin of error (roughly ±20 percentage

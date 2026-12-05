@@ -139,13 +139,32 @@ var AIVD_RULES = {
     }
   ],
 
+
+  // Small talk. A message is answered as small talk only when nothing else is left in it once these
+  // phrases and polite fillers are removed: "Hi, how do I register?" is still answered from the law.
+  // Patterns run on normalized text (lower case, no accents). Order is priority.
+  chat: [
+    { id: 'frustrated', patterns: [/\b(useless|stupid|rubbish|nonsense|mumu|wrong answer|bad bot|waste of time|not helpful|you are not helping|you('?re| are) wrong|that'?s wrong|that is wrong|this is (bad|useless|rubbish)|you (don'?t|do not) know (anything|nothing)|you no sabi( anything| nothing)?|you no dey help)\b/] },
+    { id: 'quiz', patterns: [/\b(quiz|test me|test my knowledge|quiz me|play a game|lets play|let'?s play|game)\b/] },
+    { id: 'funFact', patterns: [/\b(tell me (a |some )?(joke|fun fact|something (fun|interesting|new))|joke|fun fact|did you know|teach me something|surprise me|random fact|something interesting|i'?m bored|am bored|i dey bored)\b/] },
+    { id: 'about', patterns: [/\b(who are you|what are you|who is this|what is this( app)?|what is aivd|what is ai voter desk|what can you do|what do you do|how does (this|it) (app )?work|how do i use (this|you|the app|it)|how (do|can) you help( me)?|help( me)?|i need help|menu|who made you|who built you|who created you|are you (a )?(robot|bot|human|person|machine|real|ai)|ta ni o|tani o|kini o le se|onye ka i bu|kedu onye i bu|wanene kai|kai wanene|me za ka iya yi)\b/] },
+    { id: 'howAreYou', patterns: [/\b(how are you( doing| today)?|how you dey|how body|how'?s it going|how is it going|how are things|hope you'?re (good|well|fine)|se daadaa ni|se alafia ni|kedu ka i mere|kedu ka imere|yaya dai|yaya kake|yaya kike|ya kake)\b/] },
+    { id: 'thanks', patterns: [/\b(thank you( so much| very much| a lot)?|thanks( a lot| so much)?|thank u|thx|tanx|tank you|tenk you|e se( gan)?|ese|e seun|o seun|daalu|dalu|imeela|na gode|nagode|mun gode)\b/] },
+    { id: 'bye', patterns: [/\b(bye( bye)?|goodbye|good bye|see you( later| soon)?|good night|goodnight|take care|o dabo|odabo|o di gba|ka o di|ka emesia|sai an?jima|sai gobe|sai wani lokaci)\b/] },
+    { id: 'praise', patterns: [/\b((you are|you'?re|u r|you be) (so |very |really )?(good|great|smart|amazing|awesome|helpful|brilliant|the best|sharp)|good job|well done|nice( one)?|great|awesome|amazing|wow|love (it|this|you)|i like (it|this|you)|this is (good|great|helpful|nice|amazing|cool)|very helpful|so helpful|helpful|you too much|you sabi|o dara|o daa gan|i mere nke oma|madalla|da kyau)\b/] },
+    { id: 'greeting', patterns: [/\b(hi+|hello+|hey+|hiya|howdy|good (morning|afternoon|evening|day)|morning|evening|how far|wetin dey|wetin dey happen|what'?s up|whats up|sup|bawo( ni)?|e ku (aaro|osan|irole|ale)|e kaaro|ekaaro|e kaasan|e kaale|kedu|nnoo|ndewo|sannu|ina kwana|ina wuni|barka da (safe|rana|yamma)|salam|salaam|assalamu alaikum|yo)\b/] },
+    { id: 'ack', patterns: [/\b(ok+|okay|okey|alright|all right|cool|fine|sure|yes+|yeah|yep|no|nope|hm+|i see|got it|understood|oya|ehen|ehn|beeni|rara|o daa|odaa|ee|mba|toh|shikenan|i dey|noted)\b/] }
+  ],
+  // Words that may surround small talk without making it a question.
+  chatFillers: /\b(please|pls|plz|abeg|biko|jare|o+|sir|ma|madam|ma'?am|bro|sis|boss|chief|dear|friend|my (guy|friend|brother|sister|people)|guys|everyone|man|aivd|ai voter desk|voter desk|bot|me|again|so|much|very|too|also|and|then|there|you|u|to you|e|dan allah|don allah|ni|oh|ah|lol|haha+|hehe+)\b/g,
+
   messages: {
     notCovered: {
-      en: "Not covered. The provisions loaded into AI Voter Desk don't clearly settle this question, so I won't guess. Please check with your local INEC office or INEC's official channels, or rephrase the question around a specific part of the electoral process.",
-      pcm: 'E no dey cover am. Di sections wey dey inside AI Voter Desk no clear-clear answer dis question, so I no go guess. Abeg check with INEC office wey dey near you or INEC official channel, or ask am another way about one part of di election process.',
-      yo: 'Kò sí nínú rẹ̀. Àwọn apá òfin tó wà nínú AI Voter Desk kò dáhùn ìbéèrè yìí ní kedere, nítorí náà mi ò ní fojú díwọ̀n. Jọ̀wọ́ kàn sí ọ́fíìsì INEC tó sún mọ́ ọ tàbí àwọn ìkànnì INEC, tàbí béèrè ní ọ̀nà míì nípa apá kan pàtó nínú ètò ìdìbò.',
-      ig: 'Ọ dịghị n\'ime ya. Akụkụ iwu dị n\'ime AI Voter Desk azaghị ajụjụ a nke ọma, ya mere agaghị m akọ nkọ. Biko jụọ ụlọ ọrụ INEC dị nso gị ma ọ bụ ụzọ ozi INEC, ma ọ bụ jụọ ajụjụ ahụ n\'ụzọ ọzọ gbasara otu akụkụ nke usoro ntuli aka.',
-      ha: 'Ba a rufe wannan ba. Sassan dokar da ke cikin AI Voter Desk ba su amsa wannan tambayar a fili ba, don haka ba zan yi tsammani ba. Don Allah ka tuntuɓi ofishin INEC mafi kusa ko hanyoyin sadarwa na INEC, ko ka sake yin tambayar game da wani takamaiman ɓangare na tsarin zaɓe.'
+      en: "I couldn't find a clear answer to that in the Electoral Act or INEC's guidelines, and I'd rather not guess. Could you ask it another way? The topics below come closest. For anything else, your local INEC office can help.",
+      pcm: "I no see clear answer for dat one inside Electoral Act or INEC guidelines, and I no wan guess. You fit ask am another way? Di topics wey dey below near am pass. For other tins, INEC office wey dey near you fit help.",
+      yo: "Mi ò rí ìdáhùn tó ṣe kedere sí ìyẹn nínú Òfin Ìdìbò tàbí ìlànà INEC, mi ò sì fẹ́ fojú díwọ̀n. Ṣé ẹ lè béèrè ní ọ̀nà míì? Àwọn àkòrí ìsàlẹ̀ yìí ló súnmọ́ ọ jù. Fún nǹkan míì, ọ́fíìsì INEC tó súnmọ́ yín lè ràn yín lọ́wọ́.",
+      ig: "Ahụghị m azịza doro anya maka nke ahụ n'Iwu Ntuli Aka ma ọ bụ ntụziaka INEC, achọghịkwa m ịkọ nkọ. Ị nwere ike ịjụ ya n'ụzọ ọzọ? Isiokwu ndị dị n'okpuru bụ ndị kacha nso. Maka ihe ndị ọzọ, ụlọ ọrụ INEC dị nso gị nwere ike inyere gị aka.",
+      ha: "Ban sami amsa bayyananna ga wannan a cikin Dokar Zaɓe ko ka'idojin INEC ba, kuma ba na son in yi tsammani. Za ka iya sake tambaya ta wata hanya? Batutuwan da ke ƙasa su ne mafi kusa. Don wani abu dabam, ofishin INEC mafi kusa da kai zai iya taimakawa."
     },
     empty: {
       en: 'Please type a question about voting or the Electoral Act.',
@@ -189,6 +208,84 @@ var AIVD_RULES = {
       yo: 'Èyí ni ohun tí òfin sọ.',
       ig: 'Nke a bụ ihe iwu kwuru.',
       ha: 'Ga abin da doka ta ce.'
+    },
+    // Conversation (small talk, off-topic, quiz). Drafts for yo/ig/ha: native-speaker review pending.
+    offTopic: {
+      en: "That's outside what I know. 🙂 I only know Nigeria's election law: the Electoral Act 2026 and INEC's guidelines. Ask me about registering, your PVC, election day, your rights or election offences.",
+      pcm: "Dat one pass wetin I sabi. 🙂 Na only Naija election law I sabi: Electoral Act 2026 and INEC guidelines. Ask me about registration, your PVC, election day, your rights or election offence.",
+      yo: "Ìyẹn kọjá ohun tí mo mọ̀. 🙂 Òfin ìdìbò Nàìjíríà nìkan ni mo mọ̀: Òfin Ìdìbò 2026 àti ìlànà INEC. Ẹ béèrè nípa ìforúkọsílẹ̀, káàdì ìdìbò (PVC) yín, ọjọ́ ìdìbò, ẹ̀tọ́ yín tàbí ẹ̀ṣẹ̀ ìdìbò.",
+      ig: "Nke ahụ karịrị ihe m maara. 🙂 Ọ bụ naanị iwu ntuli aka Naịjirịa ka m maara: Iwu Ntuli Aka 2026 na ntụziaka INEC. Jụọ m gbasara ndebanye aha, PVC gị, ụbọchị ntuli aka, ikike gị ma ọ bụ mmebi iwu ntuli aka.",
+      ha: "Wannan ya wuce abin da na sani. 🙂 Dokar zaɓen Najeriya kawai na sani: Dokar Zaɓe ta 2026 da ka'idojin INEC. Tambaye ni game da rajista, katin zaɓenka (PVC), ranar zaɓe, haƙƙoƙinka ko laifuffukan zaɓe."
+    },
+    chat_greeting: {
+      en: "Hello! 👋 I'm AI Voter Desk. Ask me anything about voting in Nigeria: registering, your PVC, election day, your rights, or what the law says about offences.",
+      pcm: "How far! 👋 Na me be AI Voter Desk. Ask me anything about voting for Naija: registration, your PVC, election day, your rights, or wetin law talk about offence.",
+      yo: "Ẹ n lẹ́ o! 👋 Èmi ni AI Voter Desk. Ẹ béèrè ohunkóhun nípa ìdìbò ní Nàìjíríà: ìforúkọsílẹ̀, káàdì ìdìbò (PVC) yín, ọjọ́ ìdìbò, ẹ̀tọ́ yín, tàbí ohun tí òfin sọ nípa ẹ̀ṣẹ̀.",
+      ig: "Ndewo! 👋 Abụ m AI Voter Desk. Jụọ m ihe ọ bụla gbasara ntuli aka na Naịjirịa: ndebanye aha, PVC gị, ụbọchị ntuli aka, ikike gị, ma ọ bụ ihe iwu kwuru gbasara mmebi iwu.",
+      ha: "Sannu! 👋 Ni ne AI Voter Desk. Tambaye ni komai game da zaɓe a Najeriya: rajista, katin zaɓenka (PVC), ranar zaɓe, haƙƙoƙinka, ko abin da doka ta ce game da laifuffuka."
+    },
+    chat_howAreYou: {
+      en: "I'm doing well, thanks for asking! 😊 What would you like to know about voting?",
+      pcm: "I dey kampe, thank you for asking! 😊 Wetin you wan know about voting?",
+      yo: "Mo wà dáadáa, ẹ ṣé tí ẹ béèrè! 😊 Kí ni ẹ fẹ́ mọ̀ nípa ìdìbò?",
+      ig: "Adị m mma, daalụ maka ịjụ! 😊 Gịnị ka ị chọrọ ịma gbasara ntuli aka?",
+      ha: "Lafiya lau, na gode da tambaya! 😊 Me kake so ka sani game da zaɓe?"
+    },
+    chat_thanks: {
+      en: "You're welcome! 🙌 Every informed voter makes our elections stronger. Anything else you'd like to ask?",
+      pcm: "No wahala! 🙌 Every voter wey sabi im right dey make our election strong. You get another question?",
+      yo: "Kò tọ́pẹ́! 🙌 Gbogbo olùdìbò tó mọ ẹ̀tọ́ rẹ̀ ló ń mú ìdìbò wa lágbára. Ṣé ẹ ní ìbéèrè míì?",
+      ig: "Ọ dị mma! 🙌 Onye ntuli aka ọ bụla maara ikike ya na-eme ka ntuli aka anyị sie ike. Ị nwere ajụjụ ọzọ?",
+      ha: "Babu komai! 🙌 Kowane mai zaɓe da ya san haƙƙinsa yana ƙarfafa zaɓukanmu. Kana da wata tambaya?"
+    },
+    chat_bye: {
+      en: "Goodbye! 👋 Remember: your PVC is your voice, so keep it safe. Come back any time, even offline.",
+      pcm: "Bye bye! 👋 Remember say your PVC na your voice, keep am well. Come back anytime, even without network.",
+      yo: "Ó dàbọ̀! 👋 Ẹ rántí pé káàdì ìdìbò (PVC) yín ni ohùn yín, ẹ tọ́jú rẹ̀ dáadáa. Ẹ padà wá nígbàkígbà, kódà láìsí íntánẹ́ẹ̀tì.",
+      ig: "Ka ọ dị! 👋 Cheta na PVC gị bụ olu gị, debe ya nke ọma. Lọghachi oge ọ bụla, ọbụna na-enweghị ịntanetị.",
+      ha: "Sai anjima! 👋 Ka tuna cewa katin zaɓenka (PVC) shi ne muryarka, ka kiyaye shi. Ka dawo kowane lokaci, ko babu intanet."
+    },
+    chat_about: {
+      en: "I'm AI Voter Desk, a free helper for voters. I answer questions about voting in Nigeria from the Electoral Act 2026 and INEC's guidelines, and I show you the exact words of the law. I won't tell you who to vote for, and if the law doesn't answer something, I'll say so. Try one of these, or take the quick quiz:",
+      pcm: "Na me be AI Voter Desk, free helper for voters. I dey answer question about voting for Naija from Electoral Act 2026 and INEC guidelines, and I go show you di exact words wey law talk. I no go tell you who to vote for, and if law no answer am, I go tell you. Try one of dis ones, or play di quick quiz:",
+      yo: "Èmi ni AI Voter Desk, olùrànlọ́wọ́ ọ̀fẹ́ fún àwọn olùdìbò. Mò ń dáhùn ìbéèrè nípa ìdìbò ní Nàìjíríà láti inú Òfin Ìdìbò 2026 àti ìlànà INEC, mo sì ń fi ọ̀rọ̀ òfin gan-an hàn yín. Mi ò ní sọ ẹni tí ẹ máa dìbò fún, tí òfin kò bá sì dáhùn nǹkan, màá sọ bẹ́ẹ̀. Ẹ gbìyànjú ọ̀kan nínú ìwọ̀nyí, tàbí ẹ ṣe ìdánwò kékeré:",
+      ig: "Abụ m AI Voter Desk, onye enyemaka n'efu maka ndị ntuli aka. A na m aza ajụjụ gbasara ntuli aka na Naịjirịa site n'Iwu Ntuli Aka 2026 na ntụziaka INEC, ma na-egosi gị okwu iwu ahụ kpọmkwem. Agaghị m agwa gị onye ị ga-atụ vootu, ọ bụrụ na iwu azaghị ihe, aga m agwa gị. Nwalee otu n'ime ndị a, ma ọ bụ mee obere ule:",
+      ha: "Ni ne AI Voter Desk, mataimaki kyauta ga masu zaɓe. Ina amsa tambayoyi game da zaɓe a Najeriya daga Dokar Zaɓe ta 2026 da ka'idojin INEC, kuma ina nuna maka ainihin kalmomin doka. Ba zan gaya maka wanda za ka zaɓa ba, idan kuma doka ba ta amsa wani abu ba, zan faɗa maka. Gwada ɗaya daga cikin waɗannan, ko ka yi ɗan gwaji:"
+    },
+    chat_ack: {
+      en: "Okay! 👍 What would you like to ask next?",
+      pcm: "Oya! 👍 Wetin you wan ask next?",
+      yo: "Ó dáa! 👍 Kí ni ẹ fẹ́ béèrè báyìí?",
+      ig: "Ọ dị mma! 👍 Gịnị ka ị chọrọ ịjụ ọzọ?",
+      ha: "To! 👍 Me kake so ka tambaya yanzu?"
+    },
+    chat_praise: {
+      en: "Thank you! 😊 I'm glad it helped. Tell your friends and family they can ask me too. It's free.",
+      pcm: "Thank you o! 😊 I happy say e help. Tell your friends and family make dem ask me too. E free.",
+      yo: "Ẹ ṣé o! 😊 Inú mi dùn pé ó ràn yín lọ́wọ́. Ẹ sọ fún àwọn ọ̀rẹ́ àti ẹbí yín pé àwọn náà lè béèrè lọ́wọ́ mi. Ọ̀fẹ́ ni.",
+      ig: "Daalụ! 😊 Obi dị m ụtọ na ọ nyere aka. Gwa ndị enyi na ezinụlọ gị na ha nwekwara ike ịjụ m. Ọ bụ n'efu.",
+      ha: "Na gode! 😊 Na ji daɗi da ya taimaka. Ka gaya wa abokai da iyalanka su ma su tambaye ni. Kyauta ne."
+    },
+    chat_frustrated: {
+      en: "Sorry about that. 🙏 I only answer from the Electoral Act and INEC's guidelines, so I sometimes miss a question asked in a new way. Try naming the topic, like \"PVC\", \"polling unit\" or \"vote buying\". If an answer looks wrong, tap ⚑ Flag for review and a person will check it.",
+      pcm: "Sorry o. 🙏 Na only Electoral Act and INEC guidelines I dey take answer, so sometimes I no dey catch question wey dem ask another way. Try mention di topic, like \"PVC\", \"polling unit\" or \"vote buying\". If answer no correct, press ⚑ Flag for review make person check am.",
+      yo: "Ẹ má bínú. 🙏 Láti inú Òfin Ìdìbò àti ìlànà INEC nìkan ni mo ti ń dáhùn, nítorí náà mo lè má yé ìbéèrè tí wọ́n béèrè ní ọ̀nà tuntun. Ẹ gbìyànjú láti dárúkọ àkòrí náà, bíi \"PVC\", \"polling unit\" tàbí \"rírà ìbò\". Tí ìdáhùn kan kò bá tọ̀nà, ẹ tẹ ⚑ kí ènìyàn lè ṣàyẹ̀wò rẹ̀.",
+      ig: "Ndo. 🙏 Ọ bụ naanị site n'Iwu Ntuli Aka na ntụziaka INEC ka m na-aza, ya mere mgbe ụfọdụ aghọtaghị m ajụjụ a jụrụ n'ụzọ ọhụrụ. Nwalee ịkpọ isiokwu ahụ aha, dịka \"PVC\", \"polling unit\" ma ọ bụ \"ịzụ vootu\". Ọ bụrụ na azịza adịghị mma, pịa ⚑ ka mmadụ lelee ya.",
+      ha: "Yi haƙuri. 🙏 Daga Dokar Zaɓe da ka'idojin INEC kawai nake amsawa, don haka wani lokaci ba na gane tambayar da aka yi ta sabuwar hanya. Gwada ambaton batun, kamar \"PVC\", \"polling unit\" ko \"sayen ƙuri'a\". Idan amsa ba daidai ba ce, danna ⚑ don mutum ya duba ta."
+    },
+    chat_funFact: {
+      en: "Here's one you might not know 💡",
+      pcm: "See one tin wey you fit no know 💡",
+      yo: "Ẹ wo nǹkan kan tí ẹ lè má mọ̀ 💡",
+      ig: "Lee otu ihe ị nwere ike ọ gaghị ama 💡",
+      ha: "Ga wani abu da watakila ba ka sani ba 💡"
+    },
+    chat_quiz: {
+      en: "Let's play! 🎯 Five quick questions about voting. Think of your answer, then tap \"Show answer\".",
+      pcm: "Oya make we play! 🎯 Five quick questions about voting. Think your answer, then press \"Show answer\".",
+      yo: "Ẹ jẹ́ ká ṣeré! 🎯 Ìbéèrè kíákíá márùn-ún (5) nípa ìdìbò. Ẹ ronú ìdáhùn yín, lẹ́yìn náà ẹ tẹ \"Fi ìdáhùn hàn\".",
+      ig: "Ka anyị gwuo egwu! 🎯 Ajụjụ ise (5) dị mkpirikpi gbasara ntuli aka. Chee azịza gị, wee pịa \"Gosi azịza\".",
+      ha: "Mu yi wasa! 🎯 Tambayoyi biyar (5) masu sauri game da zaɓe. Ka yi tunanin amsarka, sannan ka danna \"Nuna amsa\"."
     }
   }
 };

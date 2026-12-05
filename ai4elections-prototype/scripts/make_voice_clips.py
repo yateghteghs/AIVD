@@ -38,6 +38,7 @@ def speakable(text, lang):
     t = re.sub(r'[₦N](\d{1,3}(?:,\d{3})+|\d+)', lambda m: m.group(1).replace(',', '') + ' naira', t)
     t = re.sub(r'(\d+):00\s*am\b', r'\1 a.m.', t).replace('a.m..', 'a.m.')
     t = t.replace('…', ' ').replace('—', ', ').replace('’', "'")
+    t = re.sub(r'[☀-➿⭐⭕️‍🀀-🫿]', '', t)   # emoji are not read out
     if lang in ('en', 'pcm'):
         t = re.sub(r'(\d+)(?:,(\d{3}))+', lambda m: m.group(0).replace(',', ''), t)
     return re.sub(r'\s+', ' ', t).strip()

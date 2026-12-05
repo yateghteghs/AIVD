@@ -42,7 +42,11 @@
 
 ## 4. Known limitations
 - Coverage in Hausa, Yorùbá and Igbo is limited (25-40% useful on the held-out set); Tiv has no translation yet.
-- Translations of the interface and messages are drafts pending native-speaker review.
+- Translations of the interface and messages are drafts pending native-speaker review, including the new
+  small-talk, off-topic and quiz replies in Yorùbá, Igbo and Hausa.
+- Small talk is recognised from a fixed list of phrases (`chat` in `data/rules.js`). Anything else is treated as a
+  question; replies are fixed texts, never generated. A message counts as small talk only when nothing else is in it,
+  so small talk cannot be used to get around a refusal ("Hello, who should I vote for?" is refused; this is tested).
 - Retrieval is lexical: paraphrases far from the Act's wording are often "Not covered".
 - Most INEC Regulations text is unproofread OCR (labelled in the app); 3 paragraphs used in the conflict panel
   were checked against the scans by AI and await human confirmation.

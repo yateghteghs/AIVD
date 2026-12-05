@@ -25,7 +25,7 @@ const out = [];
 const add = (id, lang, text) => { if (text && String(text).trim()) out.push({ id, lang, text: String(text).trim() }); };
 
 TIPS.tips.forEach((t) => LANGS.forEach((l) => t.title[l] && t.body[l] && add(`tip:${t.id}:${l}`, l, AIVD.tipSpeech(t, l))));
-['notCovered', 'caveat', 'guidanceCaveat', 'audioLead'].forEach((k) => LANGS.forEach((l) => rules.messages[k] && rules.messages[k][l] && add(`msg:${k}:${l}`, l, rules.messages[k][l])));
+['notCovered', 'caveat', 'guidanceCaveat', 'audioLead', 'offTopic'].concat(Object.keys(rules.messages).filter((k) => /^chat_/.test(k) && k !== 'chat_funFact')).forEach((k) => LANGS.forEach((l) => rules.messages[k] && rules.messages[k][l] && add(`msg:${k}:${l}`, l, rules.messages[k][l])));
 rules.guardrails.forEach((g) => LANGS.forEach((l) => g.message[l] && add(`guard:${g.id}:${l}`, l, g.message[l])));
 
 const at = process.argv.indexOf('--provisions');

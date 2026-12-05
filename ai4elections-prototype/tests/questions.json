@@ -1,5 +1,5 @@
 {
-  "_doc": "AIVD evaluation set. expect.type: answer | not_covered | refused. For refusals, expect.reason is the guardrail id. expect.topic is checked against the top citation's topic; expect.section against its section number; expect.conflict requires the rule-conflict panel to show. lang is the language AIVD should detect.",
+  "_doc": "AIVD evaluation set. expect.type: answer | not_covered | refused | chat (small talk). For refusals, expect.reason is the guardrail id; for small talk, the intent; off_topic marks questions about something else. expect.topic is checked against the top citation's topic; expect.section against its section number; expect.conflict requires the rule-conflict panel to show. lang is the language AIVD should detect.",
   "cases": [
     {
       "id": "en-01",
@@ -831,6 +831,211 @@
         "section": "144"
       },
       "note": "English 'carry out' still finds s.144"
+    },
+    {
+      "id": "chat-01",
+      "q": "Hi",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "greeting"
+      }
+    },
+    {
+      "id": "chat-02",
+      "q": "Good morning sir",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "greeting"
+      }
+    },
+    {
+      "id": "chat-03",
+      "q": "How far!",
+      "lang": "pcm",
+      "expect": {
+        "type": "chat",
+        "reason": "greeting"
+      }
+    },
+    {
+      "id": "chat-04",
+      "q": "Bawo ni",
+      "lang": "yo",
+      "expect": {
+        "type": "chat",
+        "reason": "greeting"
+      }
+    },
+    {
+      "id": "chat-05",
+      "q": "Kedu",
+      "lang": "ig",
+      "expect": {
+        "type": "chat",
+        "reason": "greeting"
+      }
+    },
+    {
+      "id": "chat-06",
+      "q": "Sannu",
+      "lang": "ha",
+      "expect": {
+        "type": "chat",
+        "reason": "greeting"
+      }
+    },
+    {
+      "id": "chat-07",
+      "q": "How are you?",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "howAreYou"
+      }
+    },
+    {
+      "id": "chat-08",
+      "q": "Thank you so much!",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "thanks"
+      }
+    },
+    {
+      "id": "chat-09",
+      "q": "Nagode",
+      "lang": "ha",
+      "expect": {
+        "type": "chat",
+        "reason": "thanks"
+      }
+    },
+    {
+      "id": "chat-10",
+      "q": "E se gan",
+      "lang": "yo",
+      "expect": {
+        "type": "chat",
+        "reason": "thanks"
+      }
+    },
+    {
+      "id": "chat-11",
+      "q": "Daalụ",
+      "lang": "ig",
+      "expect": {
+        "type": "chat",
+        "reason": "thanks"
+      }
+    },
+    {
+      "id": "chat-12",
+      "q": "Bye",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "bye"
+      }
+    },
+    {
+      "id": "chat-13",
+      "q": "Who are you?",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "about"
+      }
+    },
+    {
+      "id": "chat-14",
+      "q": "What can you do?",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "about"
+      }
+    },
+    {
+      "id": "chat-15",
+      "q": "ok",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "ack"
+      }
+    },
+    {
+      "id": "chat-16",
+      "q": "You are so helpful",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "praise"
+      }
+    },
+    {
+      "id": "chat-17",
+      "q": "This is useless",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "frustrated"
+      }
+    },
+    {
+      "id": "chat-18",
+      "q": "Tell me a joke",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "funFact"
+      }
+    },
+    {
+      "id": "chat-19",
+      "q": "Quiz me",
+      "lang": "en",
+      "expect": {
+        "type": "chat",
+        "reason": "quiz"
+      }
+    },
+    {
+      "id": "chat-20",
+      "q": "Hi, is vote buying an offence?",
+      "lang": "en",
+      "expect": {
+        "type": "answer"
+      }
+    },
+    {
+      "id": "chat-21",
+      "q": "Thanks! Is my vote secret?",
+      "lang": "en",
+      "expect": {
+        "type": "answer"
+      }
+    },
+    {
+      "id": "chat-22",
+      "q": "Hello, who should I vote for?",
+      "lang": "en",
+      "expect": {
+        "type": "refused",
+        "reason": "voting_advice"
+      }
+    },
+    {
+      "id": "chat-23",
+      "q": "What is the weather in Lagos?",
+      "lang": "en",
+      "expect": {
+        "type": "not_covered",
+        "reason": "off_topic"
+      }
     }
   ]
 }

@@ -229,6 +229,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   .msg-tools .btn { font-size: 13px; padding: 4px 10px; min-height: 32px; }
   .msg-tools .helpful > .muted { font-size: 12px; }
   .msg-tools .listen-note { flex-basis: auto; }
+  .msg-tools .actions[hidden] { display: none; }
   #feed .card > .followup { margin: 10px 0 0 42px; padding-top: 0; border-top: 0; }
   @media (prefers-reduced-motion: no-preference) {
     #feed .card .msg.user { animation: msgIn .18s ease-out both; }
@@ -241,6 +242,24 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     .msg.bot .avatar { display: none; }
     .msg-tools, #feed .card > .followup { margin-left: 0; }
   }
+
+  /* "AIVD is typing…" */
+  .card.typing .bubble { position: relative; max-height: 44px; overflow: hidden; }
+  .card.typing .bubble > * { opacity: 0; }
+  .card.typing .bubble::after { content: ''; position: absolute; left: 16px; top: 18px; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted); box-shadow: 12px 0 0 var(--muted), 24px 0 0 var(--muted); animation: dots 1s infinite ease-in-out; }
+  .card.typing .msg-tools, .card.typing > .followup { opacity: 0; }
+  @keyframes dots { 50% { opacity: .35; } }
+  /* Fun fact and quiz */
+  .fact { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); font-size: 14px; }
+  .fact p { margin: 0 0 4px; } .fact .tip-src, .quiz-a .tip-src { font-size: 12px; color: var(--muted); margin: 0; }
+  .quizcard .quiz-n { font-size: 13px; margin: 0 0 4px; font-weight: 600; }
+  .quizcard .quiz-q { font-size: 17px; font-weight: 600; margin: 0 0 6px; }
+  .quiz-a { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); font-size: 14px; }
+  .quiz-a p { margin: 0 0 4px; }
+  .quiz-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .small { font-size: 13px; }
+  .chip.quizchip { border-style: solid; font-weight: 600; }
 
   /* Chat: one message box, kept at the bottom of the screen */
   body.chatting .ask { position: sticky; bottom: 0; z-index: 5; margin: 0 -2px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
@@ -469,7 +488,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you can also tap 🎤 on your phone keyboard to speak your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'This translation is a draft and is being checked by native speakers. Quoted law stays in English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk looks', themeIntro: 'You can change this at any time from the Display menu at the top.', moreExamples: 'More examples', fewerExamples: 'Fewer examples', tipsSwipe: 'Swipe for more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', trustLine: '✓ Answers come from the official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', nigVoice: 'Nigerian voice', compareTexts: 'Compare the texts ({n})', followUpLabel: 'Ask a follow-up question', chatPh: 'Type a message…', followUpPh: 'e.g. What is the punishment for it?', followingUp: 'Following up on', nextQs: 'You could also ask', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', trustLine: '✓ Answers come from the official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', nigVoice: 'Nigerian voice', compareTexts: 'Compare the texts ({n})', quizBtn: '🎯 Quick quiz', quizQ: 'Question {n} of {total}', quizPrompt: 'What does the law say about this? Think of your answer, then check.', showAnswer: 'Show answer', knewIt: 'I knew it', didntKnow: 'I didn’t know', quizScore: 'You knew {k} of {n}!', quizPerfect: 'Perfect score. You’re election-ready! Share AI Voter Desk with someone who needs it.', quizKeepGoing: 'Every answer you learn makes you a stronger voter. Play again, or ask me about anything you missed.', playAgain: 'Play again', followUpLabel: 'Ask a follow-up question', chatPh: 'Type a message…', followUpPh: 'e.g. What is the punishment for it?', followingUp: 'Following up on', nextQs: 'You could also ask', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
     },
     pcm: {
       askLabel: 'Ask about voting and di Electoral Act', placeholder: 'e.g. Another person fit collect my PVC for me?',
@@ -501,7 +520,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you fit press di 🎤 for your phone keyboard to talk your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'Dis Pidgin na draft; people wey sabi Pidgin well-well dey check am. Di law wey we quote dey for English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk go look', themeIntro: 'You fit change am anytime from di Display menu for top.', moreExamples: 'More examples', fewerExamples: 'Less examples', tipsSwipe: 'Swipe to see more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', trustLine: '✓ Di answers dey come from di official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', nigVoice: 'Naija voice', compareTexts: 'Compare di texts ({n})', followUpLabel: 'Ask another question about dis', chatPh: 'Type your message…', followUpPh: 'e.g. Wetin be di punishment?', followingUp: 'E follow dis question', nextQs: 'You fit also ask', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', trustLine: '✓ Di answers dey come from di official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', nigVoice: 'Naija voice', compareTexts: 'Compare di texts ({n})', quizBtn: '🎯 Quick quiz', quizQ: 'Question {n} of {total}', quizPrompt: 'Wetin law talk about dis one? Think your answer, then check am.', showAnswer: 'Show answer', knewIt: 'I sabi am', didntKnow: 'I no know am', quizScore: 'You sabi {k} out of {n}!', quizPerfect: 'Full mark! You don ready for election. Share AI Voter Desk with person wey need am.', quizKeepGoing: 'Every answer wey you learn dey make you strong voter. Play again, or ask me about di ones wey you miss.', playAgain: 'Play again', followUpLabel: 'Ask another question about dis', chatPh: 'Type your message…', followUpPh: 'e.g. Wetin be di punishment?', followingUp: 'E follow dis question', nextQs: 'You fit also ask', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
     }
   };
 
@@ -590,7 +609,11 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     if (!results.length) return;
     if (TTS) speechSynthesis.cancel();
     results.forEach(function (old, i) {
-      var r = engine.ask(old.question, { lang: langPref, context: i ? results[i - 1] : null });
+      var r;
+      if (old.type === 'chat') {   // small talk and the quiz: the same reply in the new language
+        var CL = langPref === 'auto' ? old.lang : langPref, cm = AIVD_RULES.messages['chat_' + old.reason] || {};
+        r = Object.assign({}, old, { lang: CL, text: cm[CL] || cm.en || old.text });
+      } else r = engine.ask(old.question, { lang: langPref, context: i && results[i - 1].type !== 'chat' ? results[i - 1] : null });
       r._idx = old._idx; r._qid = old._qid; r._rating = old._rating; r._flagged = old._flagged;
       results[i] = r;
       if (old._card && old._card.parentNode) {
@@ -603,6 +626,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     addFollowUp(last && last._card, last);
   }
 
+  var TIPS = typeof AIVD_TIPS !== 'undefined' ? AIVD_TIPS : null;
   var WIDE = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : { matches: true };
   var allExamples = false;
   function renderExamples() {
@@ -617,6 +641,12 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       c.addEventListener('click', function () { $('q').value = ex; ask(ex); });
       box.appendChild(c);
     });
+    if (TIPS) {
+      var qz = document.createElement('button');
+      qz.type = 'button'; qz.className = 'chip quizchip'; qz.textContent = t('quizBtn');
+      qz.addEventListener('click', function () { startQuiz(); });
+      box.appendChild(qz);
+    }
     if (full.length > 4) {
       var more = document.createElement('button');
       more.type = 'button'; more.className = 'chip more';
@@ -631,7 +661,6 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   // ---------- voter tips (side panel) ----------
   // Short voter education from data/tips.js. Each tip restates one cited provision; the
   // tip matching the latest answer's sources is shown on top ("For your question").
-  var TIPS = typeof AIVD_TIPS !== 'undefined' ? AIVD_TIPS : null;
   if (TIPS) AIVD.applyReviewed(REVIEWED, { tips: TIPS });
   var tipCat = 'before', tipNowId = null;
   function tipText(obj) { var L = uiLang(); return obj[L] || obj.en; }
@@ -791,24 +820,115 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   function ask(q) {
     if (!q || !q.trim()) return;
     var prev = results[results.length - 1];
-    var r = engine.ask(q, { lang: langPref, context: prev });
+    showResult(engine.ask(q, { lang: langPref, context: prev && prev.type !== 'chat' ? prev : null }));
+  }
+  function showResult(r) {
     r._idx = results.length;
     r._qid = uuid();
-    logQuestion(r);
+    if (r.type !== 'chat') logQuestion(r);   // small talk ("hi", "thanks") is not a question: not logged
     results.push(r);
     var card = renderResult(r);
     $('feed').appendChild(card);
     if (results.length === 1) startChat();
+    typing(card);
     // Move focus to the new answer before the old follow-up box is removed: removing a focused
     // box makes phone browsers jump. Screen-reader users also land on the new answer.
     card.setAttribute('tabindex', '-1');
     card.focus({ preventScroll: true });
     addFollowUp(card, r);
-    showTipFor(r);
+    if (r.type !== 'chat') showTipFor(r);
     $('q').value = '';
     autoGrow();
+    if (r.type === 'chat' && r.reason === 'quiz') setTimeout(function () { quizNext(true); }, REDUCE ? 0 : 700);
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  // "AIVD is typing…": the reply shows three dots for a moment before it appears, like a
+  // messaging app. The reply is already in the page (screen readers get it at once).
+  var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function typing(card) {
+    if (REDUCE) return;
+    card.classList.add('typing');
+    setTimeout(function () { card.classList.remove('typing'); }, 550);
+  }
+
+  // A bot message on its own (quiz cards): same look as a reply.
+  function botCard(html, cls) {
+    var card = document.createElement('article');
+    card.className = 'card ' + (cls || '');
+    card.innerHTML = '<div class="msg bot"><span class="avatar" aria-hidden="true">AIVD</span><div class="bubble">' + html + '</div></div>';
+    $('feed').appendChild(card);
+    if (!document.body.classList.contains('chatting')) startChat();
+    typing(card);
+    card.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
+    return card;
+  }
+
+  // ---------- quick quiz: five voter tips as flash cards ----------
+  var quiz = null;
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function startQuiz() {   // the voter's "Quick quiz" message, AIVD's reply, then the first question
+    var L = uiLang(), m = AIVD_RULES.messages.chat_quiz || {};
+    showResult({ question: t('quizBtn').replace(/^[^A-Za-zÀ-ɏḀ-ỿ]+/, ''), lang: L, type: 'chat', reason: 'quiz', text: m[L] || m.en || '',
+      citations: [], conflicts: [], askedAt: new Date().toISOString() });
+  }
+  function quizNext(fresh) {
+    if (!TIPS) return;
+    if (fresh || !quiz) quiz = { items: shuffle(TIPS.tips.filter(function (x) { return !x.general; })).slice(0, 5), i: 0, knew: 0 };
+    document.querySelectorAll('#feed .followup').forEach(function (el) { el.remove(); });
+    if (quiz.i >= quiz.items.length) return quizEnd();
+    var tip = quiz.items[quiz.i], L = uiLang();
+    var prompt = L === 'en' && tip.ask ? tip.ask : tipText(tip.title);
+    var card = botCard('<p class="quiz-n muted">🎯 ' + esc(t('quizQ').replace('{n}', quiz.i + 1).replace('{total}', quiz.items.length)) + '</p>' +
+      '<p class="quiz-q">' + esc(prompt) + '</p>' + (L === 'en' && tip.ask ? '' : '<p class="muted small">' + esc(t('quizPrompt')) + '</p>') +
+      '<div class="quiz-a" hidden><p><b>' + esc(tipText(tip.title)) + '.</b> ' + esc(tipText(tip.body)) + '</p><p class="tip-src">' + esc(tipSources(tip)) + '</p></div>' +
+      '<div class="quiz-btns"><button type="button" class="btn primary quiz-show">' + esc(t('showAnswer')) + '</button></div>', 'quizcard');
+    card.querySelector('.quiz-show').addEventListener('click', function () {
+      card.querySelector('.quiz-a').hidden = false;
+      var box = card.querySelector('.quiz-btns');
+      box.innerHTML = '<button type="button" class="btn quiz-yes">✅ ' + esc(t('knewIt')) + '</button>' +
+        '<button type="button" class="btn quiz-no">🤔 ' + esc(t('didntKnow')) + '</button>';
+      var go = function (knew) {
+        if (knew) quiz.knew++;
+        box.innerHTML = '<span class="muted">' + (knew ? '✅ ' + esc(t('knewIt')) : '🤔 ' + esc(t('didntKnow'))) + '</span>';
+        quiz.i++; quizNext(false);
+      };
+      box.querySelector('.quiz-yes').addEventListener('click', function () { go(true); });
+      box.querySelector('.quiz-no').addEventListener('click', function () { go(false); });
+      box.querySelector('.quiz-yes').focus();
+    });
+    card.querySelector('.quiz-show').focus({ preventScroll: true });
+  }
+  function quizEnd() {
+    var k = quiz.knew, n = quiz.items.length;
+    var face = k === n ? '🏆' : k >= n - 1 ? '🎉' : k >= n / 2 ? '👏' : '💪';
+    var card = botCard('<p class="quiz-q">' + face + ' ' + esc(t('quizScore').replace('{k}', k).replace('{n}', n)) + '</p>' +
+      '<p>' + esc(t(k === n ? 'quizPerfect' : 'quizKeepGoing')) + '</p>', 'quizcard');
+    var wrap = document.createElement('div');
+    wrap.className = 'followup fu-sugg';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', t('nextQs'));
+    var again = document.createElement('button');
+    again.type = 'button'; again.className = 'chip'; again.textContent = '🔁 ' + t('playAgain');
+    again.addEventListener('click', function () { quizNext(true); });
+    wrap.appendChild(again);
+    card.appendChild(wrap);
+    quiz = null;
+  }
+
+  // Starter topics for small talk and "not found" replies: one tip from each of three topics.
+  var starterTurn = 0;
+  function starterTips() {
+    if (!TIPS) return [];
+    var cats = TIPS.categories.map(function (c) { return c.id; }), out = [];
+    for (var i = 0; i < cats.length && out.length < 3; i++) {
+      var c = cats[(i + starterTurn) % cats.length];
+      var pool = TIPS.tips.filter(function (x) { return x.cat === c && x.ask; });
+      if (pool.length) out.push(pool[(starterTurn + i) % pool.length]);
+    }
+    starterTurn++;
+    return out;
   }
 
   // First question: the page becomes a chat. The question box moves under the conversation and
@@ -842,17 +962,28 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   function addFollowUp(card, r) {
     document.querySelectorAll('#feed .followup').forEach(function (el) { el.remove(); });
     if (!card || !r) return;
-    var sugg = followUpSuggestions(r);
-    if (!sugg.length) return;
+    if (r.type === 'chat' && (r.reason === 'quiz' || r.reason === 'bye')) return;
     var L = uiLang();
+    var chips = [];   // [label, action]
+    var chatty = r.type === 'chat' || r.type === 'not_covered';
+    // "Not found": the sections that came closest, one tap to read them
+    (r.type === 'not_covered' ? (r.related || []) : []).filter(function (c) { return /^s\d/.test(c.id); }).slice(0, 2).forEach(function (c) {
+      var ref = c.label.replace(/^.*?,\s*/, '');   // "s. 18(1)"
+      chips.push(['📖 ' + ref + ' · ' + c.title, function () { ask(ref + ': ' + c.title); }]);
+    });
+    (chatty ? starterTips() : followUpSuggestions(r)).forEach(function (tip) {
+      if (chips.length < (chatty ? 4 : 3)) chips.push([tipText(tip.title) + ' →', function () { ask(tip.ask); }]);
+    });
+    if (chatty && TIPS) chips.push(['🎯 ' + t('quizBtn').replace(/^\W+/, ''), startQuiz]);
+    if (!chips.length) return;
     var wrap = document.createElement('div');
     wrap.className = 'followup fu-sugg';
     wrap.setAttribute('role', 'group');
     wrap.setAttribute('aria-label', t('nextQs', L));
-    sugg.forEach(function (tip) {
+    chips.forEach(function (x) {
       var c = document.createElement('button');
-      c.type = 'button'; c.className = 'chip'; c.textContent = tipText(tip.title) + ' →';
-      c.addEventListener('click', function () { ask(tip.ask); });
+      c.type = 'button'; c.className = 'chip'; c.textContent = x[0];
+      c.addEventListener('click', x[1]);
       wrap.appendChild(c);
     });
     card.appendChild(wrap);
@@ -868,15 +999,20 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       '<div class="msg bot"><span class="avatar" aria-hidden="true">AIVD</span><div class="bubble">' +
       (r.followUpOf ? '<p class="fu-of muted">↳ ' + esc(t('followingUp', L)) + ': “' + esc(r.followUpOf) + '”</p>' : '');
     // Only labels that help the voter: "Not covered"/"Declined", the language, and warnings.
-    html += '<div class="meta">' + (r.type !== 'answer' ? '<span class="tag ' + r.type + '">' + esc(t(r.type, L)) + '</span>' : '');
-    html += '<span class="tag">' + esc(langName(L)) + '</span>';
+    html += '<div class="meta">' + (r.type !== 'answer' && r.type !== 'chat' && r.reason !== 'off_topic' ? '<span class="tag ' + r.type + '">' + esc(t(r.type, L)) + '</span>' : '');
+    if (r.type !== 'chat') html += '<span class="tag">' + esc(langName(L)) + '</span>';
     if (langNotice(L)) html += '<span class="tag unverified">' + esc(LANG_BY[L] && LANG_BY[L].status === 'pending' ? 'Shown in English' : t('draftTag', L)) + '</span>';
     if (r.basis === 'guidance') html += '<span class="tag guide-tag">' + esc(t('fromGuidance', L)) + '</span>';
     if (r.unverified) html += '<span class="tag unverified">' + esc(t('unverified', L)) + '</span>';
     html += '</div>';
     html += '<p class="answer-text">' + esc(r.text) + '</p>';
     var caveatHtml = r.caveat ? '<p class="caveat">' + esc(r.caveat) + '</p>' : '';
-    var ctip = typeof tipFor === 'function' ? tipFor(r) : null;   // phones: the tip sits in the reply
+    if (r.type === 'chat' && r.reason === 'funFact' && TIPS) {   // a random voter tip, with its source
+      var ff = TIPS.tips[Math.floor(Math.random() * TIPS.tips.length)];
+      html += '<div class="fact"><p><b>' + esc(tipText(ff.title)) + '.</b> ' + esc(tipText(ff.body)) + '</p><p class="tip-src">' + esc(tipSources(ff)) + '</p></div>';
+      r._fact = tipText(ff.title) + '. ' + tipText(ff.body);
+    }
+    var ctip = r.type !== 'chat' && typeof tipFor === 'function' ? tipFor(r) : null;   // phones: the tip sits in the reply
     var tipHtml = ctip ? '<div class="card-tip" role="note"><p><b>💡 ' + esc(tipText(ctip.title)) + '.</b> ' + esc(tipText(ctip.body)) +
       '<span class="tip-src">' + esc(tipSources(ctip)) + '</span></p></div>' : '';
     var listenHtml = '';
@@ -946,7 +1082,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     });
 
     html += tipHtml + '</div></div>';   // end of the reply bubble
-    html += '<div class="msg-tools">' + listenHtml + '<div class="actions">' +
+    html += '<div class="msg-tools">' + listenHtml + '<div class="actions"' + (r.type === 'chat' ? ' hidden' : '') + '>' +   // no rating/report on small talk
       '<span class="helpful" role="group" aria-label="' + esc(t('helpful', L)) + '"><span class="muted">' + esc(t('helpful', L)) + '</span>' +
       '<button type="button" class="btn rate" data-rating="1" aria-label="' + esc(t('yes', L)) + '">👍 ' + esc(t('yes', L)) + '</button>' +
       '<button type="button" class="btn rate" data-rating="-1" aria-label="' + esc(t('no', L)) + '">👎 ' + esc(t('no', L)) + '</button></span>' +
@@ -1155,8 +1291,9 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   }
 
   // Make citations sound natural: "s. 47(3)" -> "section 47, subsection 3", "para. 26(b)" -> "paragraph 26 b".
+  var EMOJI = /[\u2600-\u27BF\u2B50\u2B55\uFE0F\u200D]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF]/g;
   function speakable(text) {
-    return String(text || '')
+    return String(text || '').replace(EMOJI, '')
       .replace(/\bs\.\s*(\d+[A-Z]?)\((\d+)\)/g, 'section $1, subsection $2')
       .replace(/\bs\.\s*(\d+[A-Z]?)/g, 'section $1')
       .replace(/\bparas?\.\s*(\d+)\(([a-z])\)/g, 'paragraph $1 $2')
@@ -1167,6 +1304,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   }
   function speechText(r, L) {
     var parts = [r.text];
+    if (r._fact) parts.push(r._fact);
     var src = (r.citations && r.citations[0]) || (r.guidance && r.guidance[0]);
     if (src) parts.push(t('sources', L) + ': ' + src.label + '. ' + src.excerpt);
     if (r.caveat) parts.push(r.caveat);
@@ -1213,7 +1351,8 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     if (!CLIP_LANGS[L]) return null;
     var urls;
     if (r.type === 'refused') urls = [clipUrl('guard:' + r.guardrail + ':' + L, r.text)];
-    else if (r.type === 'not_covered') urls = r.reason === 'empty' ? [null] : [clipUrl('msg:notCovered:' + L, r.text)];
+    else if (r.type === 'not_covered') urls = r.reason === 'empty' ? [null] : [clipUrl('msg:' + (r.reason === 'off_topic' ? 'offTopic' : 'notCovered') + ':' + L, r.text)];
+    else if (r.type === 'chat') urls = r._fact ? [null] : [clipUrl('msg:chat_' + r.reason + ':' + L, r.text)];
     else {
       var first = r.basis !== 'guidance' && r.citations[0] && PROV_BY[r.citations[0].id];
       urls = [clipUrl('msg:audioLead:' + L, ((AIVD_RULES.messages.audioLead || {})[L]) || ''),

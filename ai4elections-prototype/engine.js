@@ -355,6 +355,36 @@
   // Message in the requested language, falling back to English when not translated yet.
   function msg(obj, lang) { return (obj && (obj[lang] || obj.en)) || ''; }
 
+  // ---------------------------------------------------------------------------
+  // Small talk ("Hi", "Thank you", "Who are you?", "Tell me a joke")
+  // ---------------------------------------------------------------------------
+  // A message counts as small talk only when nothing is left once the small-talk phrases
+  // (rules.chat) and polite fillers are removed, so "Hi, how do I register?" is still
+  // answered from the law. Replies are fixed, reviewed texts (rules.messages.chat_<id>).
+  var CHAT_LANG = [
+    ['pcm', /\b(how far|wetin|how you dey|how body|abeg|oya|no wahala|you sabi|kampe|i dey bored|you no sabi|you too much)\b/],
+    ['yo', /\b(bawo|e ku|e kaaro|ekaaro|e kaasan|e kaale|e se|ese|e seun|o seun|o dabo|odabo|o dara|o daa|se daadaa|se alafia|ta ni o|tani o|kini o le se|beeni|rara|o di gba)\b/],
+    ['ig', /\b(kedu|nnoo|ndewo|daalu|dalu|imeela|ka o di|ka emesia|onye ka i bu|kedu onye|i mere nke oma|biko|mba)\b/],
+    ['ha', /\b(sannu|ina kwana|ina wuni|barka da|na gode|nagode|mun gode|sai an?jima|sai gobe|sai wani|yaya|madalla|da kyau|wanene|me za ka iya yi|toh|shikenan|dan allah|don allah)\b/]
+  ];
+  function smallTalk(rules, query) {
+    var list = rules.chat || [];
+    if (!list.length) return null;
+    var n = normalize(query), found = null;
+    list.forEach(function (c) {
+      c.patterns.forEach(function (re) {
+        var g = new RegExp(re.source, 'g');
+        if (g.test(n)) { found = found || c.id; n = n.replace(new RegExp(re.source, 'g'), ' '); }
+      });
+    });
+    if (!found) return null;
+    if (rules.chatFillers) n = n.replace(new RegExp(rules.chatFillers.source, 'g'), ' ');
+    if (n.replace(/[^a-z0-9]/g, '')) return null;   // something else is being asked
+    var lang = null, all = normalize(query);
+    CHAT_LANG.forEach(function (x) { if (!lang && x[1].test(all)) lang = x[0]; });
+    return { id: found, lang: lang };
+  }
+
   function createEngine(opts) {
     registerLanguagePack(opts.languagePack);
     var provisions = opts.provisions;
@@ -423,7 +453,10 @@
       options = options || {};
       var prev = options.context;
       var single = askOne(question, options);
-      if (!prev || !prev.question || single.type === 'refused' || single.reason === 'empty' || !looksLikeFollowUp(single.question)) return single;
+      if (!prev || !prev.question || single.type === 'refused' || single.type === 'chat' || single.reason === 'empty' || !looksLikeFollowUp(single.question)) return single;
+      // A whole sentence about something the documents never mention ("What is the weather in Lagos?")
+      // is a new subject, not a follow-up; a word or two ("Ìgbà wo?", "When?") may still continue.
+      if (single.reason === 'off_topic' && String(single.question).trim().split(/\s+/).length >= 4) return single;
       // A short follow-up often looks English to the detector; keep the conversation's language.
       var lang = options.lang && options.lang !== 'auto' ? options.lang
         : (single.lang === 'en' && prev.lang && prev.lang !== 'en' && tokenize(single.question).length <= 6 ? prev.lang : single.lang);
@@ -444,7 +477,7 @@
       if (combined.type !== 'answer') return alone;
       // The merged search drifted to an unrelated topic while the question has its own answer:
       // treat it as a new question ("Is my vote secret?" after a question about phones).
-      if (!sameTopic(combined) && alone.type === 'answer') return alone;
+      if (!sameTopic(combined) && (alone.type === 'answer' || alone.reason === 'off_topic')) return alone;
       return Object.assign(combined, { question: single.question, followUpOf: prev.question });
     }
 
@@ -454,6 +487,12 @@
       var lang = options.lang && options.lang !== 'auto' ? options.lang : detectLanguage(q);
       var base = { question: q, lang: lang, citations: [], conflicts: [], unverified: false, askedAt: new Date().toISOString() };
 
+
+      var chat = smallTalk(rules, q);
+      if (chat) {
+        if (chat.lang && !(options.lang && options.lang !== 'auto')) base.lang = lang = chat.lang;
+        return Object.assign(base, { type: 'chat', reason: chat.id, text: msg(M['chat_' + chat.id], lang) });
+      }
       if (q.length < 3) {
         return Object.assign(base, { type: 'not_covered', reason: 'empty', text: msg(M.empty, lang) });
       }
@@ -462,6 +501,7 @@
       if (g) {
         return Object.assign(base, { type: 'refused', reason: g.id, text: msg(g.message, lang), guardrail: g.id });
       }
+
 
       var r = search(index, q, 5, vocab);
       // "What is the punishment/penalty?": prefer provisions that actually state one
@@ -549,6 +589,8 @@
         var related = r.hits.filter(function (h) { return h.score >= T.minScore && h.coverage >= T.relatedMinCoverage; })
           .slice(0, 2).map(function (h) { return cite(h.p); })
           .concat(guidanceCites.slice(0, 1));
+        // Not one word of the question appears in the Act or the guidance: it is about something else.
+        if (!related.length && r.key < 0 && !(gr.key >= 0) && M.offTopic) return Object.assign(base, { type: 'not_covered', reason: 'off_topic', text: msg(M.offTopic, lang), related: [], debug: debug });
         return Object.assign(base, { type: 'not_covered', reason: 'low_confidence', text: msg(M.notCovered, lang), related: related, debug: debug });
       } else {
         chosen = r.hits.filter(function (h, i) {
@@ -608,6 +650,7 @@
   return {
     createEngine: createEngine,
     detectLanguage: detectLanguage,
+    smallTalk: smallTalk,
     registerLanguagePack: registerLanguagePack,
     applyReviewed: applyReviewed,
     hashText: hashText,
