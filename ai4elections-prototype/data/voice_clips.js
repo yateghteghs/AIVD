@@ -127,6 +127,231 @@ var AIVD_VOICE_CLIPS = /*JSON*/{
    "h": "e836d60a",
    "s": 3.2
   },
+  "msg:chat_about:en": {
+   "f": "audio/en/msg-chat-about.mp3",
+   "h": "2b7f811a",
+   "s": 17.7
+  },
+  "msg:chat_about:ha": {
+   "f": "audio/ha/msg-chat-about.mp3",
+   "h": "329ffe61",
+   "s": 17.0
+  },
+  "msg:chat_about:ig": {
+   "f": "audio/ig/msg-chat-about.mp3",
+   "h": "3064946b",
+   "s": 17.8
+  },
+  "msg:chat_about:pcm": {
+   "f": "audio/pcm/msg-chat-about.mp3",
+   "h": "2a32c618",
+   "s": 19.7
+  },
+  "msg:chat_about:yo": {
+   "f": "audio/yo/msg-chat-about.mp3",
+   "h": "b00ed057",
+   "s": 15.4
+  },
+  "msg:chat_ack:en": {
+   "f": "audio/en/msg-chat-ack.mp3",
+   "h": "3cd3bd59",
+   "s": 2.1
+  },
+  "msg:chat_ack:ha": {
+   "f": "audio/ha/msg-chat-ack.mp3",
+   "h": "6e4b99f8",
+   "s": 2.3
+  },
+  "msg:chat_ack:ig": {
+   "f": "audio/ig/msg-chat-ack.mp3",
+   "h": "41d0d9c2",
+   "s": 2.2
+  },
+  "msg:chat_ack:pcm": {
+   "f": "audio/pcm/msg-chat-ack.mp3",
+   "h": "bd732f1e",
+   "s": 2.1
+  },
+  "msg:chat_ack:yo": {
+   "f": "audio/yo/msg-chat-ack.mp3",
+   "h": "24b26280",
+   "s": 1.8
+  },
+  "msg:chat_bye:en": {
+   "f": "audio/en/msg-chat-bye.mp3",
+   "h": "b2a5e857",
+   "s": 5.5
+  },
+  "msg:chat_bye:ha": {
+   "f": "audio/ha/msg-chat-bye.mp3",
+   "h": "8da9ba04",
+   "s": 7.5
+  },
+  "msg:chat_bye:ig": {
+   "f": "audio/ig/msg-chat-bye.mp3",
+   "h": "cbfdc196",
+   "s": 4.1
+  },
+  "msg:chat_bye:pcm": {
+   "f": "audio/pcm/msg-chat-bye.mp3",
+   "h": "b6adf5c5",
+   "s": 5.6
+  },
+  "msg:chat_bye:yo": {
+   "f": "audio/yo/msg-chat-bye.mp3",
+   "h": "bbb66160",
+   "s": 6.0
+  },
+  "msg:chat_frustrated:en": {
+   "f": "audio/en/msg-chat-frustrated.mp3",
+   "h": "a3bc9174",
+   "s": 14.9
+  },
+  "msg:chat_frustrated:ha": {
+   "f": "audio/ha/msg-chat-frustrated.mp3",
+   "h": "0a27fbef",
+   "s": 14.7
+  },
+  "msg:chat_frustrated:ig": {
+   "f": "audio/ig/msg-chat-frustrated.mp3",
+   "h": "d7dee4c3",
+   "s": 13.4
+  },
+  "msg:chat_frustrated:pcm": {
+   "f": "audio/pcm/msg-chat-frustrated.mp3",
+   "h": "93d09f7e",
+   "s": 15.4
+  },
+  "msg:chat_frustrated:yo": {
+   "f": "audio/yo/msg-chat-frustrated.mp3",
+   "h": "eba37f9b",
+   "s": 11.5
+  },
+  "msg:chat_greeting:en": {
+   "f": "audio/en/msg-chat-greeting.mp3",
+   "h": "d5e93c01",
+   "s": 8.7
+  },
+  "msg:chat_greeting:ha": {
+   "f": "audio/ha/msg-chat-greeting.mp3",
+   "h": "eb090dc2",
+   "s": 9.8
+  },
+  "msg:chat_greeting:ig": {
+   "f": "audio/ig/msg-chat-greeting.mp3",
+   "h": "ca5bc71f",
+   "s": 9.9
+  },
+  "msg:chat_greeting:pcm": {
+   "f": "audio/pcm/msg-chat-greeting.mp3",
+   "h": "c94f10f2",
+   "s": 9.7
+  },
+  "msg:chat_greeting:yo": {
+   "f": "audio/yo/msg-chat-greeting.mp3",
+   "h": "fa9bccb2",
+   "s": 8.5
+  },
+  "msg:chat_howAreYou:en": {
+   "f": "audio/en/msg-chat-howareyou.mp3",
+   "h": "eda639a6",
+   "s": 3.6
+  },
+  "msg:chat_howAreYou:ha": {
+   "f": "audio/ha/msg-chat-howareyou.mp3",
+   "h": "7ec80dd9",
+   "s": 4.1
+  },
+  "msg:chat_howAreYou:ig": {
+   "f": "audio/ig/msg-chat-howareyou.mp3",
+   "h": "6b444ac3",
+   "s": 3.8
+  },
+  "msg:chat_howAreYou:pcm": {
+   "f": "audio/pcm/msg-chat-howareyou.mp3",
+   "h": "5c0512f9",
+   "s": 3.6
+  },
+  "msg:chat_howAreYou:yo": {
+   "f": "audio/yo/msg-chat-howareyou.mp3",
+   "h": "ca95852f",
+   "s": 3.1
+  },
+  "msg:chat_praise:en": {
+   "f": "audio/en/msg-chat-praise.mp3",
+   "h": "7fd7515e",
+   "s": 4.6
+  },
+  "msg:chat_praise:ha": {
+   "f": "audio/ha/msg-chat-praise.mp3",
+   "h": "fb9d237d",
+   "s": 6.0
+  },
+  "msg:chat_praise:ig": {
+   "f": "audio/ig/msg-chat-praise.mp3",
+   "h": "d632dfea",
+   "s": 5.9
+  },
+  "msg:chat_praise:pcm": {
+   "f": "audio/pcm/msg-chat-praise.mp3",
+   "h": "87a36293",
+   "s": 5.5
+  },
+  "msg:chat_praise:yo": {
+   "f": "audio/yo/msg-chat-praise.mp3",
+   "h": "37284f44",
+   "s": 5.9
+  },
+  "msg:chat_quiz:en": {
+   "f": "audio/en/msg-chat-quiz.mp3",
+   "h": "016e93b1",
+   "s": 4.6
+  },
+  "msg:chat_quiz:ha": {
+   "f": "audio/ha/msg-chat-quiz.mp3",
+   "h": "4b12929f",
+   "s": 6.0
+  },
+  "msg:chat_quiz:ig": {
+   "f": "audio/ig/msg-chat-quiz.mp3",
+   "h": "7cd2e97b",
+   "s": 5.7
+  },
+  "msg:chat_quiz:pcm": {
+   "f": "audio/pcm/msg-chat-quiz.mp3",
+   "h": "20b103a6",
+   "s": 4.9
+  },
+  "msg:chat_quiz:yo": {
+   "f": "audio/yo/msg-chat-quiz.mp3",
+   "h": "c5efbac1",
+   "s": 5.1
+  },
+  "msg:chat_thanks:en": {
+   "f": "audio/en/msg-chat-thanks.mp3",
+   "h": "702eae1b",
+   "s": 5.3
+  },
+  "msg:chat_thanks:ha": {
+   "f": "audio/ha/msg-chat-thanks.mp3",
+   "h": "9df3ef43",
+   "s": 5.5
+  },
+  "msg:chat_thanks:ig": {
+   "f": "audio/ig/msg-chat-thanks.mp3",
+   "h": "1bca6f4b",
+   "s": 5.9
+  },
+  "msg:chat_thanks:pcm": {
+   "f": "audio/pcm/msg-chat-thanks.mp3",
+   "h": "37d8e5e4",
+   "s": 6.5
+  },
+  "msg:chat_thanks:yo": {
+   "f": "audio/yo/msg-chat-thanks.mp3",
+   "h": "9892939c",
+   "s": 4.3
+  },
   "msg:guidanceCaveat:en": {
    "f": "audio/en/msg-guidancecaveat.mp3",
    "h": "957aa3ff",
@@ -154,28 +379,53 @@ var AIVD_VOICE_CLIPS = /*JSON*/{
   },
   "msg:notCovered:en": {
    "f": "audio/en/msg-notcovered.mp3",
-   "h": "4da45c0e",
-   "s": 14.2
+   "h": "d1084e12",
+   "s": 12.4
   },
   "msg:notCovered:ha": {
    "f": "audio/ha/msg-notcovered.mp3",
-   "h": "4d78c5cb",
-   "s": 16.9
+   "h": "bce3fcd6",
+   "s": 15.1
   },
   "msg:notCovered:ig": {
    "f": "audio/ig/msg-notcovered.mp3",
-   "h": "80eeb61a",
-   "s": 12.0
+   "h": "17d23c83",
+   "s": 13.4
   },
   "msg:notCovered:pcm": {
    "f": "audio/pcm/msg-notcovered.mp3",
-   "h": "719e7efc",
-   "s": 16.3
+   "h": "cc09f8f5",
+   "s": 13.6
   },
   "msg:notCovered:yo": {
    "f": "audio/yo/msg-notcovered.mp3",
-   "h": "0d8b3ea2",
-   "s": 12.4
+   "h": "31635565",
+   "s": 10.4
+  },
+  "msg:offTopic:en": {
+   "f": "audio/en/msg-offtopic.mp3",
+   "h": "2e4ea040",
+   "s": 10.5
+  },
+  "msg:offTopic:ha": {
+   "f": "audio/ha/msg-offtopic.mp3",
+   "h": "b2ff2042",
+   "s": 12.9
+  },
+  "msg:offTopic:ig": {
+   "f": "audio/ig/msg-offtopic.mp3",
+   "h": "9b5a6805",
+   "s": 10.5
+  },
+  "msg:offTopic:pcm": {
+   "f": "audio/pcm/msg-offtopic.mp3",
+   "h": "290e362e",
+   "s": 11.4
+  },
+  "msg:offTopic:yo": {
+   "f": "audio/yo/msg-offtopic.mp3",
+   "h": "0f1b7ebe",
+   "s": 8.9
   },
   "prov:s12-1": {
    "f": "audio/en/prov-s12-1.mp3",
