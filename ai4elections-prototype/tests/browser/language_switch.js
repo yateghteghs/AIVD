@@ -22,7 +22,7 @@ const path = require('path');
   await p.selectOption('#langSel', 'yo'); await p.waitForTimeout(200);
   const yo = await texts(); const chipsYo = await chips();
   check('all 3 answers re-rendered in Yorùbá (text changed)', yo.length === 3 && yo.every((x, i) => x !== en[i]));
-  check('language tag on cards shows Yorùbá', (await p.$$eval('#feed .card > .meta', (els) => els.map((e) => e.textContent))).every((x) => x.includes('Yorùbá')));
+  check('language tag on cards shows Yorùbá', (await p.$$eval('#feed .card .bubble > .meta', (els) => els.map((e) => e.textContent))).every((x) => x.includes('Yorùbá')));
   check('quoted law stays in English', /\b(the|shall)\b/i.test(await p.textContent('#feed .card:nth-child(2) blockquote')));
   check('conflict panel still shown for the BVAS question', await p.isVisible('#feed .card:nth-child(2) .conflict'));
   check('example questions switched to Yorùbá', chipsYo[0] !== chipsEn[0] && chipsYo.some((c) => /dìbò/.test(c)));
@@ -33,7 +33,8 @@ const path = require('path');
   await p.selectOption('#langSel', 'ha'); await p.waitForTimeout(200);
   const ha = await texts();
   check('switching again (Hausa) re-renders again', ha.every((x, i) => x !== yo[i]));
-  await p.click('#chips .chip'); await p.waitForSelector('#feed .card:nth-child(4)');
+  // In a chat the example chips are hidden; ask the first (now Hausa) example in the message box
+  await p.fill('#q', (await chips())[0]); await p.press('#q', 'Enter'); await p.waitForSelector('#feed .card:nth-child(4)');
   check('Hausa example question answers in Hausa', (await p.textContent('#feed .card:nth-child(4) .meta')).includes('Hausa'));
   await p.selectOption('#langSel', 'en'); await p.waitForTimeout(200);
   const back = await texts();

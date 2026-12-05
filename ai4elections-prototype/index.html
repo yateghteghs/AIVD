@@ -205,6 +205,57 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   .linkbtn { background: none; border: 0; padding: 3px 0; min-height: 24px; color: var(--brand); text-decoration: underline; cursor: pointer; font-size: 13px; }
   @media (hover: hover) and (pointer: fine) { .kbdtip { display: none; } }   /* the phone-keyboard tip is for phones */
 
+  /* Chat: the voter's messages on the right, AIVD's replies on the left */
+  #feed .card { background: none; border: 0; box-shadow: none; padding: 0; margin: 0 0 18px; }
+  .msg { display: flex; margin: 0 0 8px; }
+  .msg.user { justify-content: flex-end; }
+  .msg.user .q { background: var(--brand); color: var(--brand-ink); font-weight: 500; margin: 0; padding: 9px 14px;
+    border-radius: 18px 18px 4px 18px; max-width: min(78%, 560px); white-space: pre-wrap; }
+  .msg.bot { gap: 8px; align-items: flex-start; }
+  .msg.bot .avatar { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; background: var(--brand-soft); color: var(--brand);
+    display: grid; place-items: center; font-size: 9px; font-weight: 700; letter-spacing: .02em; margin-top: 2px; }
+  .msg.bot .bubble { min-width: 0; flex: 1 1 auto; max-width: 640px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px 18px 18px 18px; padding: 10px 14px; box-shadow: var(--shadow); }
+  .bubble .meta:empty { display: none; }
+  .bubble .meta { margin-bottom: 6px; }
+  .bubble .meta .tag { font-size: 11px; }
+  .bubble .answer-text { margin: 0 0 8px; }
+  .bubble .cite { background: var(--surface-2); border: 0; border-radius: 10px; }
+  .bubble .caveat { margin: 8px 0 0; font-size: 12px; }
+  .bubble .card-tip { margin-top: 10px; }
+  .msg-tools { margin: 4px 0 0 42px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .msg-tools .listen { margin: 0; gap: 6px; }
+  .msg-tools .actions { margin: 0; gap: 6px; }
+  .msg-tools .btn { font-size: 13px; padding: 4px 10px; min-height: 32px; }
+  .msg-tools .helpful > .muted { font-size: 12px; }
+  .msg-tools .listen-note { flex-basis: auto; }
+  #feed .card > .followup { margin: 10px 0 0 42px; padding-top: 0; border-top: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    #feed .card .msg.user { animation: msgIn .18s ease-out both; }
+    #feed .card .msg.bot, #feed .card .msg-tools { animation: msgIn .22s ease-out .12s both; }
+    #feed .card.settled .msg, #feed .card.settled .msg-tools { animation: none; }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  }
+  @media (max-width: 640px) {
+    .msg.user .q { max-width: 88%; }
+    .msg.bot .avatar { display: none; }
+    .msg-tools, #feed .card > .followup { margin-left: 0; }
+  }
+
+  /* Chat: one message box, kept at the bottom of the screen */
+  body.chatting .ask { position: sticky; bottom: 0; z-index: 5; margin: 0 -2px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0; box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
+  body.chatting .ask > label, body.chatting .ask .hint, body.chatting #chips, body.chatting #kbdTip, body.chatting #privacyNote { display: none !important; }
+  body.chatting .ask { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+  body.chatting .ask textarea { flex: 1 1 200px; min-height: 44px; height: 44px; border-radius: 22px; padding: 11px 16px; resize: none; overflow-y: auto; }
+  body.chatting .ask .row { margin: 0; flex: 0 0 auto; }
+  body.chatting .ask .voicestatus { flex-basis: 100%; margin: 0; }
+  body.chatting .ask #askBtn { border-radius: 22px; min-height: 44px; }
+  body.chatting .ask .mic { border-radius: 22px; min-height: 44px; }
+  body.chatting #feed { margin-top: 18px; flex-direction: column; gap: 0; padding-bottom: 8px; }   /* oldest first, like a chat */
+  #feed .card:focus, #feed .card:focus-visible { outline: none; }   /* focus is moved here for screen readers; no frame */
+  .bubble > h3.sub:first-of-type { display: none; }   /* the quote's own label already names the Act */
+
   /* Conversation: follow-up box under the latest answer */
   .fu-of { font-size: 13px; margin: 0 0 2px; }
   .followup { margin: 14px 0 2px; padding-top: 12px; border-top: 1px dashed var(--border); }
@@ -212,6 +263,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   .fu-row { display: flex; gap: 8px; }
   .fu-row input { flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 9px 14px; font-size: 15px; min-height: 42px; }
   .fu-sugg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: 13px; }
+  .fu-sugg .chip { border-radius: 999px; }
   .fu-sugg .chip { color: var(--text); border-style: solid; min-height: 32px; }
 
   /* Voter tips: side panel on wide screens, a section under the answers on phones */
@@ -417,7 +469,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you can also tap 🎤 on your phone keyboard to speak your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'This translation is a draft and is being checked by native speakers. Quoted law stays in English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk looks', themeIntro: 'You can change this at any time from the Display menu at the top.', moreExamples: 'More examples', fewerExamples: 'Fewer examples', tipsSwipe: 'Swipe for more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', trustLine: '✓ Answers come from the official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', nigVoice: 'Nigerian voice', compareTexts: 'Compare the texts ({n})', followUpLabel: 'Ask a follow-up question', followUpPh: 'e.g. What is the punishment for it?', followingUp: 'Following up on', nextQs: 'You could also ask', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answers from the Electoral Act 2026 and INEC’s guidelines, with the source quoted. No sign-up needed.', offlineTitle: 'Works offline', offlineText: 'After this first visit, AI Voter Desk keeps working without internet, because the Electoral Act, INEC’s guidelines and the voter tips are stored on your phone or computer. Voice input and sending reports need a connection.', continueBtn: 'Continue to the app', trustLine: '✓ Answers come from the official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', nigVoice: 'Nigerian voice', compareTexts: 'Compare the texts ({n})', followUpLabel: 'Ask a follow-up question', chatPh: 'Type a message…', followUpPh: 'e.g. What is the punishment for it?', followingUp: 'Following up on', nextQs: 'You could also ask', ttsError: 'Couldn’t play the audio on this device. Check the volume (and silent mode on iPhone), or add a text-to-speech voice in your phone’s settings.'
     },
     pcm: {
       askLabel: 'Ask about voting and di Electoral Act', placeholder: 'e.g. Another person fit collect my PVC for me?',
@@ -449,7 +501,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       kbdTip: 'Tip: you fit press di 🎤 for your phone keyboard to talk your question.', poweredBy: 'Voice input by N-ATLaS (Awarri Technologies and the Federal Government of Nigeria)',
       draftNotice: 'Dis Pidgin na draft; people wey sabi Pidgin well-well dey check am. Di law wey we quote dey for English.',
       themeLabel: 'Display', themeAuto: 'Same as my device', themeLight: 'Light', themeDark: 'Dark', themeTitle: 'Choose how AI Voter Desk go look', themeIntro: 'You fit change am anytime from di Display menu for top.', moreExamples: 'More examples', fewerExamples: 'Less examples', tipsSwipe: 'Swipe to see more tips',
-      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', trustLine: '✓ Di answers dey come from di official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', nigVoice: 'Naija voice', compareTexts: 'Compare di texts ({n})', followUpLabel: 'Ask another question about dis', followUpPh: 'e.g. Wetin be di punishment?', followingUp: 'E follow dis question', nextQs: 'You fit also ask', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
+      welcomeTitle: 'Welcome to AI Voter Desk', welcomeLead: 'Ask about voting and get answer from Electoral Act 2026 and INEC guidelines, with di source wey we quote. You no need sign up.', offlineTitle: 'E dey work without network', offlineText: 'After dis first visit, AI Voter Desk go still work without internet, because di Electoral Act, INEC guidelines and di voter tips dey stored for your phone or computer. Voice and to send report need network.', continueBtn: 'Enter di app', trustLine: '✓ Di answers dey come from di official Electoral Act 2026 and INEC guidelines.', myReports: 'My reports', moreSources: 'More sources ({n})', voiceSettings: 'Voice settings', nigVoice: 'Naija voice', compareTexts: 'Compare di texts ({n})', followUpLabel: 'Ask another question about dis', chatPh: 'Type your message…', followUpPh: 'e.g. Wetin be di punishment?', followingUp: 'E follow dis question', nextQs: 'You fit also ask', ttsError: 'We no fit play di audio for dis device. Check your volume (and silent mode for iPhone), or add text-to-speech voice for your phone settings.'
     }
   };
 
@@ -528,6 +580,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     if (typeof renderExamples === 'function') renderExamples();
     if (typeof renderTips === 'function') renderTips();
     if (typeof fillThemeMenu === 'function') fillThemeMenu();
+    if (document.body.classList.contains('chatting')) { $('q').setAttribute('placeholder', t('chatPh')); $('q').setAttribute('aria-label', t('chatPh')); }
     if (changed) relanguageAnswers();
   }
 
@@ -542,6 +595,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       results[i] = r;
       if (old._card && old._card.parentNode) {
         var card = renderResult(r);
+        card.classList.add('settled');   // re-shown in another language: no slide-in
         old._card.parentNode.replaceChild(card, old._card);
       }
     });
@@ -678,7 +732,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
 
   // Phones/tablets: put the tips right under the question box; wide screens: beside the answers.
   function placeTips() {
-    var a = $('tipsPanel'), anchor = WIDE.matches ? document.querySelector('.cols > main') : (results.length ? $('feed') : $('askForm'));
+    var a = $('tipsPanel'), anchor = WIDE.matches ? document.querySelector('.cols > main') : $('askForm');
     if (a.previousElementSibling !== anchor) anchor.parentNode.insertBefore(a, anchor.nextSibling);
   }
   placeTips();
@@ -744,7 +798,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     results.push(r);
     var card = renderResult(r);
     $('feed').appendChild(card);
-    if (results.length === 1) placeTips();   // phones: tips go below the conversation
+    if (results.length === 1) startChat();
     // Move focus to the new answer before the old follow-up box is removed: removing a focused
     // box makes phone browsers jump. Screen-reader users also land on the new answer.
     card.setAttribute('tabindex', '-1');
@@ -752,9 +806,29 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     addFollowUp(card, r);
     showTipFor(r);
     $('q').value = '';
+    autoGrow();
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
+
+  // First question: the page becomes a chat. The question box moves under the conversation and
+  // stays at the bottom of the screen, like a messaging app; the start-screen extras are hidden.
+  function startChat() {
+    document.body.classList.add('chatting');
+    var f = $('askForm');
+    $('feed').parentNode.insertBefore(f, $('feed').nextSibling);
+    $('q').setAttribute('rows', '1');
+    $('q').setAttribute('placeholder', t('chatPh'));
+    $('q').setAttribute('aria-label', t('chatPh'));
+    placeTips();
+  }
+  function autoGrow() {   // the message box grows with what is typed (up to a few lines)
+    var q = $('q');
+    if (!document.body.classList.contains('chatting')) { q.style.height = ''; return; }
+    q.style.height = 'auto';
+    q.style.height = Math.min(q.scrollHeight + 2, 140) + 'px';
+  }
+  $('q').addEventListener('input', autoGrow);
 
   // Under the latest answer: a box to ask a follow-up, and a few related questions to tap.
   function followUpSuggestions(r) {
@@ -768,37 +842,31 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
   function addFollowUp(card, r) {
     document.querySelectorAll('#feed .followup').forEach(function (el) { el.remove(); });
     if (!card || !r) return;
-    var L = uiLang();
-    var box = document.createElement('form');
-    box.className = 'followup';
-    box.setAttribute('autocomplete', 'off');
-    var id = 'fu-' + r._qid;
-    box.innerHTML = '<label for="' + id + '">' + esc(t('followUpLabel', L)) + '</label>' +
-      '<div class="fu-row"><input type="text" id="' + id + '" maxlength="600" placeholder="' + esc(t('followUpPh', L)) + '">' +
-      '<button class="btn primary" type="submit">' + esc(t('ask', L)) + '</button></div>';
     var sugg = followUpSuggestions(r);
-    if (sugg.length) {
-      var wrap = document.createElement('div');
-      wrap.className = 'fu-sugg';
-      wrap.innerHTML = '<span class="muted">' + esc(t('nextQs', L)) + ':</span>';
-      sugg.forEach(function (tip) {
-        var c = document.createElement('button');
-        c.type = 'button'; c.className = 'chip'; c.textContent = tipText(tip.title) + ' →';
-        c.addEventListener('click', function () { ask(tip.ask); });
-        wrap.appendChild(c);
-      });
-      box.appendChild(wrap);
-    }
-    box.addEventListener('submit', function (e) { e.preventDefault(); var v = box.querySelector('input').value; if (v.trim()) ask(v); });
-    card.appendChild(box);
+    if (!sugg.length) return;
+    var L = uiLang();
+    var wrap = document.createElement('div');
+    wrap.className = 'followup fu-sugg';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', t('nextQs', L));
+    sugg.forEach(function (tip) {
+      var c = document.createElement('button');
+      c.type = 'button'; c.className = 'chip'; c.textContent = tipText(tip.title) + ' →';
+      c.addEventListener('click', function () { ask(tip.ask); });
+      wrap.appendChild(c);
+    });
+    card.appendChild(wrap);
   }
 
   function renderResult(r) {
     var L = r.lang;
     var card = document.createElement('article');
     card.className = 'card';
-    var html = (r.followUpOf ? '<p class="fu-of muted">↳ ' + esc(t('followingUp', L)) + ': “' + esc(r.followUpOf) + '”</p>' : '') +
-      '<p class="q">' + esc(r.question) + '</p>';
+    // Chat layout: the voter's message on the right, AIVD's reply on the left. The reply holds the
+    // answer, the quoted law (verbatim) and the caveat; Listen, rating and Report sit under it.
+    var html = '<div class="msg user"><p class="q">' + esc(r.question) + '</p></div>' +
+      '<div class="msg bot"><span class="avatar" aria-hidden="true">AIVD</span><div class="bubble">' +
+      (r.followUpOf ? '<p class="fu-of muted">↳ ' + esc(t('followingUp', L)) + ': “' + esc(r.followUpOf) + '”</p>' : '');
     // Only labels that help the voter: "Not covered"/"Declined", the language, and warnings.
     html += '<div class="meta">' + (r.type !== 'answer' ? '<span class="tag ' + r.type + '">' + esc(t(r.type, L)) + '</span>' : '');
     html += '<span class="tag">' + esc(langName(L)) + '</span>';
@@ -807,11 +875,12 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
     if (r.unverified) html += '<span class="tag unverified">' + esc(t('unverified', L)) + '</span>';
     html += '</div>';
     html += '<p class="answer-text">' + esc(r.text) + '</p>';
-    if (r.caveat) html += '<p class="caveat">' + esc(r.caveat) + '</p>';
-    var ctip = typeof tipFor === 'function' ? tipFor(r) : null;   // phones: the tip sits in the card
-    if (ctip) html += '<div class="card-tip" role="note"><p><b>💡 ' + esc(tipText(ctip.title)) + '.</b> ' + esc(tipText(ctip.body)) +
-      '<span class="tip-src">' + esc(tipSources(ctip)) + '</span></p></div>';
-    if (TTS) html += '<div class="listen"><button type="button" class="btn listen-btn" aria-pressed="false">🔊 ' + esc(t('listen', L)) + '</button>' +
+    var caveatHtml = r.caveat ? '<p class="caveat">' + esc(r.caveat) + '</p>' : '';
+    var ctip = typeof tipFor === 'function' ? tipFor(r) : null;   // phones: the tip sits in the reply
+    var tipHtml = ctip ? '<div class="card-tip" role="note"><p><b>💡 ' + esc(tipText(ctip.title)) + '.</b> ' + esc(tipText(ctip.body)) +
+      '<span class="tip-src">' + esc(tipSources(ctip)) + '</span></p></div>' : '';
+    var listenHtml = '';
+    if (TTS) listenHtml = '<div class="listen"><button type="button" class="btn listen-btn" aria-pressed="false">🔊 ' + esc(t('listen', L)) + '</button>' +
       '<details class="voiceset"><summary>⚙ ' + esc(t('voiceSettings', L)) + '</summary><div class="voiceset-body">' +
       '<span class="seg speed" role="group" aria-label="' + esc(t('speed', L)) + '">' +
       ['slow', 'normal', 'fast'].map(function (k) { return '<button type="button" data-rate="' + k + '" aria-pressed="' + (speechRate === k) + '">' + esc(t(k, L)) + '</button>'; }).join('') + '</span>' +
@@ -850,6 +919,7 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       html += '<h3 class="sub">' + esc(guideFirst ? t('inecGuidance', L) : t('sources', L) + ' · ' + AIVD_META.actName) + '</h3>' +
         citeList(mainList.slice(0, 1), guideFirst ? 'guide' : 'act', true);
     }
+    html += caveatHtml;
     var extra = '';
     if (restAct.length) extra += '<h3 class="sub">' + esc(t('sources', L)) + ' · ' + esc(AIVD_META.actName) + '</h3>' + citeList(restAct, 'act', false);
     if (restGuide.length) extra += '<h3 class="sub">' + esc(t('inecGuidance', L)) + '</h3>' + citeList(restGuide, 'guide', false);
@@ -875,11 +945,12 @@ try { var aivdTheme = JSON.parse(localStorage.getItem('aivd.theme.v1')); if (aiv
       html += '</details></div></section>';
     });
 
-    html += '<div class="actions">' +
+    html += tipHtml + '</div></div>';   // end of the reply bubble
+    html += '<div class="msg-tools">' + listenHtml + '<div class="actions">' +
       '<span class="helpful" role="group" aria-label="' + esc(t('helpful', L)) + '"><span class="muted">' + esc(t('helpful', L)) + '</span>' +
       '<button type="button" class="btn rate" data-rating="1" aria-label="' + esc(t('yes', L)) + '">👍 ' + esc(t('yes', L)) + '</button>' +
       '<button type="button" class="btn rate" data-rating="-1" aria-label="' + esc(t('no', L)) + '">👎 ' + esc(t('no', L)) + '</button></span>' +
-      '<button type="button" class="btn flagbtn">⚑ ' + esc(t('flag', L)) + '</button></div>';
+      '<button type="button" class="btn flagbtn">⚑ ' + esc(t('flag', L)) + '</button></div></div>';
     card.innerHTML = html;
     r._card = card;
     card.querySelector('.flagbtn').addEventListener('click', function () { openFlagForm(card, r); });

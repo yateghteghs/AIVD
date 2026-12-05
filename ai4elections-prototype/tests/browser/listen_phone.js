@@ -25,13 +25,15 @@ const mock = (mode) => `
     cancel() { this.speaking = false; } } });`;
 
 (async () => {
+  // These checks are about the device voice: switch the recorded Nigerian clips off (tested in voice_clips.js)
+  const noClips = "Object.defineProperty(window, 'AIVD_VOICE_CLIPS', { configurable: false, get: () => ({ clips: {} }), set: () => {} });";
   const [dist, out] = process.argv.slice(2);
   const url = 'file://' + path.join(dist, 'index.html');
   const b = await chromium.launch(); const errs = [];
   const checks = []; const check = (n, ok) => checks.push([n, !!ok]);
   const open = async (mode) => {
     const ctx = await b.newContext({ ...devices['Pixel 7'] });
-    await ctx.addInitScript(mock(mode));
+    await ctx.addInitScript(mock(mode)); await ctx.addInitScript(noClips);
     const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(url);
     await p.fill('#q', 'Is my vote secret?'); await p.press('#q', 'Enter');

@@ -17,10 +17,12 @@ const mock = `
     cancel() { this.speaking = false; window.__spoken.push({ cancel: true }); },
     addEventListener() {} } });`;
 (async () => {
+  // These checks are about the device voice: switch the recorded Nigerian clips off (tested in voice_clips.js)
+  const noClips = "Object.defineProperty(window, 'AIVD_VOICE_CLIPS', { configurable: false, get: () => ({ clips: {} }), set: () => {} });";
   const [dist, out] = process.argv.slice(2);
   const b = await chromium.launch(); const errs = [];
   const ctx = await b.newContext({ viewport: { width: 900, height: 1100 }, deviceScaleFactor: 2 });
-  await ctx.addInitScript(mock);
+  await ctx.addInitScript(mock); await ctx.addInitScript(noClips);
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + dist + '/index.html');
   await p.fill('#q', 'What happens if the BVAS fails at my polling unit and is not replaced?'); await p.click('#askBtn');
