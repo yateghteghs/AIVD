@@ -33,7 +33,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
   await p.waitForSelector('#dash:not([hidden])');
   console.log('signed in as:', await p.textContent('#who'), '| team panel:', await p.isVisible('#teamPanel'), '| change password button:', await p.isVisible('#pwBtn'));
   await p.click('#pwBtn'); await p.fill('#newPw', 'short'); await p.fill('#newPw2', 'short'); await p.click('#pwForm button[type=submit]');
-  console.log('short password:', await p.textContent('#pwMsg'));
+  console.log('short password blocked by the form (at least 10 characters):', await p.$eval('#newPw', (e) => e.validity.tooShort || !e.checkValidity()));
   await p.fill('#newPw', 'a-much-longer-password'); await p.fill('#newPw2', 'a-much-longer-password'); await p.click('#pwForm button[type=submit]'); await p.waitForTimeout(300);
   console.log('change password:', await p.textContent('#pwMsg'), '| request sent:', calls.some(c => c.startsWith('PUT /auth/v1/user')));
   await p.reload(); await p.waitForSelector('#dash:not([hidden])'); console.log('still signed in after reload:', await p.textContent('#who'));
@@ -43,7 +43,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
   console.log('admin again after sign-out -> sign-in form (session cleared):', await p.isVisible('#signinPanel'));
   await p.setViewportSize({ width: 375, height: 800 }); console.log('mobile hscroll:', await p.evaluate(() => document.documentElement.scrollWidth > innerWidth));
   // demo team panel temp password
-  const d = await b.newPage(); await d.goto('http://localhost:5097/admin?demo'); await d.waitForSelector('#teamPanel tr[data-id]');
+  const d = await b.newPage(); await d.goto('http://localhost:5097/admin?demo'); await d.click('#tab-btn-team'); await d.waitForSelector('#teamPanel tr[data-id]');
   await d.fill('#inviteEmail', 'new.reviewer@example.org'); await d.click('#inviteBtn'); await d.waitForTimeout(150);
   console.log('demo add with temp password:', (await d.textContent('#teamMsg')).slice(0, 140));
   console.log('errors:', errs);

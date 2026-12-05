@@ -1,3 +1,7 @@
+/* Voice input (🎤): record, send to the speech service, put the text in the box; errors explained.
+ * The speech service is simulated, so build with a stand-in address first:
+ *   ASR_URL=https://asr.example.test node scripts/build_web.js && node voice_input.js <dist> <out>
+ */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 (async () => {
@@ -10,6 +14,12 @@ const http = require('http'), fs = require('fs'), path = require('path');
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const ctx = await b.newContext({ viewport: { width: 900, height: 1000 }, deviceScaleFactor: 2, permissions: ['microphone'] });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  // Stand-in speech service: answers in the language that was asked for.
+  const ASR = 'https://asr.example.test/**', asked = [];
+  const SAID = { ha: 'Na rasa katin zabe na, me zan yi?', en: 'Can I vote with my national ID card?' };
+  const fakeAsr = (route) => { const lang = new URL(route.request().url()).searchParams.get('lang'); asked.push(lang);
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ text: SAID[lang] || SAID.en }) }); };
+  await ctx.route(ASR, fakeAsr);
   await p.goto('http://localhost:5091/');
   console.log('mic button visible:', await p.isVisible('#micBtn'), '| tip:', await p.textContent('#kbdTip'));
   // Hausa selected -> Hausa model
@@ -29,7 +39,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
   console.log('auto -> ', await p.inputValue('#q'));
   // server down -> friendly error
   const ctx2 = await b.newContext({ permissions: ['microphone'] }); const p2 = await ctx2.newPage();
-  await p2.route('http://127.0.0.1:7861/**', r => r.abort());
+  await p2.route(ASR, r => r.abort());
   await p2.goto('http://localhost:5091/'); await p2.click('#micBtn'); await p2.waitForTimeout(800); await p2.click('#micBtn');
   await p2.waitForFunction(() => /isn't working|no dey work/.test(document.getElementById('voiceStatus').textContent), null, { timeout: 15000 });
   console.log('server down:', await p2.textContent('#voiceStatus'), '| button usable again:', !(await p2.$eval('#micBtn', b => b.disabled)));
@@ -39,6 +49,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
   await p3.goto('http://localhost:5091/'); await p3.click('#micBtn'); await p3.waitForTimeout(300);
   console.log('mic denied:', await p3.textContent('#voiceStatus'));
   await p.setViewportSize({ width: 375, height: 800 }); console.log('mobile hscroll:', await p.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+  console.log('languages sent to the speech service:', asked.join(', '));
   console.log('errors:', errs);
   await b.close(); srv.close();
 })();

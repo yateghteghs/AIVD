@@ -10,7 +10,8 @@
     "serve": "python3 -m http.server 8080",
     "ingest:guidelines": "python3 scripts/ingest_guidelines.py --src-dir sources --download",
     "test:db": "bash supabase/tests/run.sh",
-    "eval:heldout": "node tests/eval_heldout.js"
+    "eval:heldout": "node tests/eval_heldout.js",
+    "test:browser": "node tests/browser/run_all.js"
   },
   "license": "MIT"
 }

@@ -1,3 +1,19 @@
+# Browser tests
+
+Run them all (builds the app three ways and runs each suite against the build it needs):
+
+```bash
+npm run test:browser -- path/to/axe.min.js
+```
+
+Without the axe path, the accessibility suite is skipped. The Review Desk suites (team_panel, review_desk,
+roles_tabs, password_signin) use a build with fake Supabase settings and answer its requests themselves;
+voice_input uses a fake speech-service address (https://asr.example.test) and simulates its replies.
+Nothing is sent to a real service. Several Review Desk suites print what they see rather than PASS/FAIL
+lines; the runner fails them on a crash, a timeout or any page error.
+
+Running one suite by hand:
+
 # Browser tests (Playwright + Chromium)
 
 Each script takes the built site folder and an output folder for screenshots:

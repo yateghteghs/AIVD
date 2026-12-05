@@ -46,7 +46,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
   console.log('otp message:', await q.textContent('#signinMsg'));
   // simulate returning from the emailed link
   await q.goto('http://localhost:5077/admin#access_token=USERTOKEN&refresh_token=R&expires_in=3600&token_type=bearer&type=magiclink');
-  await q.waitForSelector('.flag');
+  await q.click('#tab-btn-flags'); await q.waitForSelector('.flag');   // the Flags tab
   console.log('url hash cleared:', !(await q.evaluate(() => location.hash)), '| who:', await q.textContent('#who'));
   console.log('tiles:', (await q.$$eval('.tile .value', t => t.map(x => x.textContent))).join(' '));
   await q.selectOption('.flag .st', 'resolved'); await q.fill('.flag .res', 'Added NIN keyword'); await q.click('.flag .save'); await q.waitForTimeout(300);

@@ -12,7 +12,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
   const d = await b.newPage({ viewport: { width: 1100, height: 900 } });
   d.on('pageerror', e => errs.push('demo: ' + e.message));
   await d.goto('http://localhost:5079/admin?demo');
-  await d.waitForSelector('#teamPanel tr[data-id]');
+  await d.click('#tab-btn-team'); await d.waitForSelector('#teamPanel tr[data-id]');   // the Team tab (super admins)
   console.log('demo team rows:', await d.$$eval('#teamPanel tbody tr', r => r.length), '| who:', await d.textContent('#who'));
   await d.fill('#inviteEmail', 'new.reviewer@example.org'); await d.click('#inviteBtn'); await d.waitForTimeout(100);
   console.log('demo invite:', await d.textContent('#teamMsg'), '| rows:', await d.$$eval('#teamPanel tbody tr', r => r.length));
@@ -40,7 +40,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ me: team[0], members: team, message: body ? 'Done: ' + body.action : '' }) });
   });
   await q.goto('http://localhost:5079/admin#access_token=USERTOKEN&refresh_token=R&expires_in=3600');
-  await q.waitForSelector('#teamPanel tr[data-id]');
+  await q.click('#tab-btn-team'); await q.waitForSelector('#teamPanel tr[data-id]');
   console.log('real: panel visible:', await q.isVisible('#teamPanel'), '| who:', await q.textContent('#who'));
   await q.selectOption('#teamPanel tr:nth-child(2) .teamrole', 'super_admin'); await q.waitForTimeout(200);
   console.log('real: role change msg:', await q.textContent('#teamMsg'));
